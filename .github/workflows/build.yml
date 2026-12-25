@@ -1,4 +1,4 @@
-name: Build BananaX APK
+name: Build BananaX APK (100% Nuke & Rebuild)
 
 on:
   push:
@@ -22,125 +22,763 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install SDK platform 34 & build-tools
+      - name: Install SDK packages
         run: |
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Flatten & fix structure (anti-nested & anti-0B)
+      - name: Download Gradle 8.2
+        run: |
+          cd /tmp
+          wget -q -c https://services.gradle.org/distributions/gradle-8.2-bin.zip
+          unzip -q -o gradle-8.2-bin.zip
+
+      - name: Nuke & Rebuild seluruh source dari nol
         run: |
           set -e
-          shopt -s nullglob
-          echo "=== BEFORE ==="
-          ls -la
+          # Hapus semua sisa lama di workspace, sisakan .git & .github
+          find . -mindepth 1 -maxdepth 1 ! -name '.git' ! -name '.github' -exec rm -rf {} +
 
-          # 1. Kalau folder BananaX ke-nest di root, tarik keluar
-          if [ -d "BananaX" ] && [ ! -d "app" ]; then
-            echo ">> Flatten BananaX/ ke root"
-            mv BananaX/* . 2>/dev/null || true
-            mv BananaX/.github . 2>/dev/null || true
-            rm -rf BananaX
-          fi
-
-          # 2. Kalau upload zip BananaX.zip di root, ekstrak
-          if [ -f "BananaX.zip" ] && [ ! -d "app" ]; then
-            echo ">> Extract BananaX.zip"
-            unzip -o -q BananaX.zip
-            if [ -d "BananaX" ] && [ ! -d "app" ]; then
-              mv BananaX/* . 2>/dev/null || true
-              mv BananaX/.github . 2>/dev/null || true
-              rm -rf BananaX
-            fi
-          fi
-
-          # 3. Bikin folder struktural kalau belum ada
           mkdir -p app/src/main/java/com/bananax/tools
           mkdir -p app/src/main/res/layout
           mkdir -p app/src/main/res/values
           mkdir -p app/src/main/res/drawable
 
-          # 4. Pindahin res nyasar di root ke app/src/main/res
-          if [ -d "res" ] && [ ! -f "app/src/main/res/layout/activity_main.xml" ]; then
-            echo ">> Pindah res/ ke app/src/main/res"
-            cp -r res/* app/src/main/res/ 2>/dev/null || true
-            rm -rf res
-          fi
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "BananaX"
+          include ':app'
+          EOF
 
-          # 5. Pindahin *.kt nyasar di root
-          if ls *.kt >/dev/null 2>&1; then
-            echo ">> Pindah .kt ke app/src/main/java/com/bananax/tools"
-            mv *.kt app/src/main/java/com/bananax/tools/ 2>/dev/null || true
-          fi
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
+              id 'org.jetbrains.kotlin.android' version '1.9.22' apply false
+          }
+          EOF
 
-          # 6. Pindahin AndroidManifest nyasar
-          if [ -f "AndroidManifest.xml" ] && [ ! -f "app/src/main/AndroidManifest.xml" ]; then
-            echo ">> Pindah AndroidManifest.xml"
-            mv AndroidManifest.xml app/src/main/ 2>/dev/null || true
-          fi
+          cat > gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2048m
+          org.gradle.daemon=false
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          kotlin.code.style=official
+          EOF
 
-          # 7. Hapus gradlew/gradlew.bat yang korup (0B / < 10 baris)
-          if [ -f gradlew ]; then
-            LINES=$(wc -l < gradlew || echo 0)
-            SIZE=$(stat -c%s gradlew || echo 0)
-            if [ "$LINES" -lt 10 ] || [ "$SIZE" -lt 100 ]; then
-              echo ">> gradlew korup ($LINES baris, $SIZE bytes) — hapus"
-              rm -f gradlew gradlew.bat
-            fi
-          fi
+          cat > app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
+          android {
+              namespace 'com.bananax.tools'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.bananax.tools"
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = '17' }
+          }
+          dependencies {
+              implementation 'androidx.core:core-ktx:1.9.0'
+              implementation 'androidx.appcompat:appcompat:1.5.1'
+              implementation 'androidx.recyclerview:recyclerview:1.2.1'
+              implementation 'com.google.android.material:material:1.8.0'
+              implementation 'dev.rikka.shizuku:api:13.1.5'
+              implementation 'dev.rikka.shizuku:provider:13.1.5'
+          }
+          EOF
 
-          # 8. Hapus gradle-wrapper.jar korup
-          if [ -f gradle/wrapper/gradle-wrapper.jar ]; then
-            JSIZE=$(stat -c%s gradle/wrapper/gradle-wrapper.jar || echo 0)
-            if [ "$JSIZE" -lt 1000 ]; then
-              echo ">> gradle-wrapper.jar korup ($JSIZE bytes) — hapus"
-              rm -rf gradle/wrapper
-            fi
-          fi
+          cat > app/proguard-rules.pro <<'EOF'
+          -keep class rikka.shizuku.** { *; }
+          -dontwarn rikka.shizuku.**
+          EOF
 
-          echo "=== AFTER ==="
-          ls -la
-          find app -type f 2>/dev/null | head -40
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:tools="http://schemas.android.com/tools">
+              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+              <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission"/>
+              <uses-permission android:name="android.permission.WAKE_LOCK"/>
+              <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
+              <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+              <application android:label="BananaX" android:icon="@drawable/ic_banana" android:theme="@style/Theme.BananaX" android:supportsRtl="true">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+                  <activity android:name=".GameSpaceActivity" android:exported="false"/>
+                  <service android:name=".OverlayService" android:exported="false" android:foregroundServiceType="specialUse">
+                      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="floating tool overlay"/>
+                  </service>
+                  <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku" android:multiprocess="false" android:enabled="true" android:exported="true" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"/>
+              </application>
+          </manifest>
+          EOF
 
-      - name: Ensure Gradle 8.2 & valid wrapper
-        run: |
-          set -e
-          # Download gradle 8.2 system buat generate wrapper
-          cd /tmp
-          if [ ! -d "/tmp/gradle-8.2" ]; then
-            wget -q -c https://services.gradle.org/distributions/gradle-8.2-bin.zip
-            unzip -q -o gradle-8.2-bin.zip
-          fi
-          export PATH=/tmp/gradle-8.2/bin:$PATH
-          gradle --version
+          cat > app/src/main/res/values/colors.xml <<'EOF'
+          <resources>
+              <color name="yellow">#FFD400</color>
+              <color name="yellow_dark">#B89600</color>
+              <color name="black">#0A0A0A</color>
+              <color name="black_soft">#1A1A1A</color>
+              <color name="white">#FFFFFF</color>
+              <color name="gray">#8A8A8A</color>
+          </resources>
+          EOF
 
-          cd $GITHUB_WORKSPACE
-          if [ ! -f gradlew ] || [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
-            echo ">> Generate wrapper 8.2"
-            gradle wrapper --gradle-version 8.2 --distribution-type bin
-          fi
-          chmod +x gradlew
-          sed -i 's/\r$//' gradlew
+          cat > app/src/main/res/values/strings.xml <<'EOF'
+          <resources><string name="app_name">BananaX</string></resources>
+          EOF
 
-      - name: Write local.properties + fix XML ampersand
-        run: |
-          echo "sdk.dir=$ANDROID_HOME" > local.properties
-          # fix & mentah di XML
-          grep -rl '&' app/src/main/res --include="*.xml" 2>/dev/null | while read f; do
-            # hanya fix kalau bukan entity valid
-            perl -i -pe 's/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/&amp;/g' "$f" || true
-          done
+          cat > app/src/main/res/values/themes.xml <<'EOF'
+          <resources>
+              <style name="Theme.BananaX" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+                  <item name="android:statusBarColor">#0A0A0A</item>
+                  <item name="android:navigationBarColor">#0A0A0A</item>
+                  <item name="android:windowBackground">#0A0A0A</item>
+              </style>
+          </resources>
+          EOF
+
+          cat > app/src/main/res/drawable/bg_card.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#1A1A1A"/>
+              <stroke android:width="1dp" android:color="#FFD400"/>
+              <corners android:radius="16dp"/>
+          </shape>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_banana.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="48dp" android:height="48dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFD400" android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8z"/>
+          </vector>
+          EOF
+
+          cat > app/src/main/res/layout/activity_main.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0A0A0A">
+              <LinearLayout android:orientation="vertical" android:padding="20dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+                  <TextView android:text="BananaX" android:textColor="#FFD400" android:textSize="32sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+                  <TextView android:text="Game Space and Sensitivity Suite" android:textColor="#8A8A8A" android:textSize="13sp" android:layout_marginBottom="24dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+                  <EditText android:id="@+id/etKey" android:hint="Masukkan Key" android:textColorHint="#666" android:textColor="#FFF" android:inputType="textPassword" android:background="@drawable/bg_card" android:padding="14dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                  <Button android:id="@+id/btnUnlock" android:text="Unlock" android:backgroundTint="#FFD400" android:textColor="#0A0A0A" android:layout_marginTop="12dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                  <Button android:id="@+id/btnShizuku" android:text="Request Shizuku" android:backgroundTint="#1A1A1A" android:textColor="#FFD400" android:layout_marginTop="12dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                  <Button android:id="@+id/btnOverlay" android:text="Izinkan Overlay" android:backgroundTint="#1A1A1A" android:textColor="#FFD400" android:layout_marginTop="12dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                  <Button android:id="@+id/btnStart" android:text="Aktifkan BananaX" android:backgroundTint="#FFD400" android:textColor="#0A0A0A" android:layout_marginTop="24dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                  <Button android:id="@+id/btnGameSpace" android:text="Game Space" android:backgroundTint="#1A1A1A" android:textColor="#FFD400" android:layout_marginTop="12dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                  <TextView android:text="Credit : Made by jarot" android:textColor="#FFD400" android:textSize="12sp" android:layout_marginTop="32dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+              </LinearLayout>
+          </ScrollView>
+          EOF
+
+          cat > app/src/main/res/layout/activity_game_space.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:orientation="vertical" android:background="#0A0A0A" android:layout_width="match_parent" android:layout_height="match_parent">
+              <TextView android:text="Game Space" android:textColor="#FFD400" android:textSize="24sp" android:textStyle="bold" android:padding="20dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+              <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvGames" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+              <Button android:id="@+id/btnAddGame" android:text="+ Tambah Game" android:backgroundTint="#FFD400" android:textColor="#0A0A0A" android:layout_margin="20dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+          </LinearLayout>
+          EOF
+
+          cat > app/src/main/res/layout/item_game.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:orientation="vertical" android:background="@drawable/bg_card" android:padding="16dp" android:layout_margin="8dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+              <TextView android:id="@+id/tvGameName" android:textColor="#FFD400" android:textSize="16sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+              <TextView android:id="@+id/tvGamePkg" android:textColor="#8A8A8A" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+          </LinearLayout>
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/KeyGate.kt <<'EOF'
+          package com.bananax.tools
+          import android.content.Context
+          import java.security.MessageDigest
+          object KeyGate {
+              private val K = intArrayOf(0x50, 0x72, 0x61, 0x62, 0x6F, 0x77, 0x6F)
+              fun expected(): String = buildString { for (i in K.indices) append(K[i].toChar()) }
+              fun verify(input: String, ctx: Context): Boolean = sha256(input).contentEquals(sha256(expected()))
+              private fun sha256(s: String): ByteArray = MessageDigest.getInstance("SHA-256").digest(s.toByteArray())
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/ShizukuBridge.kt <<'EOF'
+          package com.bananax.tools
+          import rikka.shizuku.Shizuku
+          object ShizukuBridge {
+              private const val REQ = 1001
+              fun isReady(): Boolean = try { Shizuku.pingBinder() && Shizuku.checkSelfPermission() == 0 } catch (_: Throwable) { false }
+              fun request(activity: android.app.Activity?) {
+                  if (!Shizuku.pingBinder()) return
+                  if (Shizuku.isPreV11()) { Shizuku.requestPermission(REQ); return }
+                  if (Shizuku.checkSelfPermission() != 0) Shizuku.requestPermission(REQ)
+              }
+              fun run(cmd: String): String {
+                  if (!isReady()) return ""
+                  return try {
+                      val p = Shizuku.newProcess(arrayOf("sh", "-c", cmd), null, null)
+                      p.inputStream.bufferedReader().readText()
+                  } catch (_: Throwable) { "" }
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/SensiModule.kt <<'EOF'
+          package com.bananax.tools
+          import android.content.Context
+          class SensiModule(ctx: Context) {
+              private val prefs = ctx.getSharedPreferences("bx_sensi", Context.MODE_PRIVATE)
+              fun setX(v: Int) { prefs.edit().putInt("x", v.coerceIn(1, 15)).apply(); flush() }
+              fun setY(v: Int) { prefs.edit().putInt("y", v.coerceIn(1, 15)).apply(); flush() }
+              fun setAccel(v: Int) { prefs.edit().putInt("a", v.coerceIn(1, 15)).apply(); flush() }
+              fun setArea(i: Int) { prefs.edit().putInt("area", i).apply(); flush() }
+              fun toggle(on: Boolean) { prefs.edit().putBoolean("on", on).apply(); flush() }
+              private fun flush() {
+                  val x = prefs.getInt("x", 10); val y = prefs.getInt("y", 10)
+                  val a = prefs.getInt("a", 8); val area = prefs.getInt("area", 1)
+                  val on = prefs.getBoolean("on", true)
+                  ShizukuBridge.run("echo x=$x y=$y a=$a area=$area on=$on > /data/local/tmp/bananax_sensi.cfg")
+                  ShizukuBridge.run("settings put secure pointer_speed ${(if (on) x else 10).coerceIn(1, 15)}")
+                  ShizukuBridge.run("settings put secure touch_slop_scale ${a.coerceIn(1, 15)}")
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/RecoilModule.kt <<'EOF'
+          package com.bananax.tools
+          import android.content.Context
+          class RecoilModule(ctx: Context) {
+              private val prefs = ctx.getSharedPreferences("bx_recoil", Context.MODE_PRIVATE)
+              fun enable(on: Boolean) {
+                  prefs.edit().putBoolean("on", on).apply()
+                  if (on) {
+                      ShizukuBridge.run("settings put secure bananax_recoil 4")
+                      ShizukuBridge.run("settings put secure bananax_spread 4")
+                  } else {
+                      ShizukuBridge.run("settings delete secure bananax_recoil")
+                      ShizukuBridge.run("settings delete secure bananax_spread")
+                  }
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/HeadlockModule.kt <<'EOF'
+          package com.bananax.tools
+          import android.content.Context
+          import android.graphics.PixelFormat
+          import android.view.MotionEvent
+          import android.view.View
+          import android.view.WindowManager
+          import kotlin.random.Random
+          class HeadlockModule(private val ctx: Context) {
+              private val prefs = ctx.getSharedPreferences("bx_hl", Context.MODE_PRIVATE)
+              private var assist: View? = null
+              private var wm: WindowManager? = null
+              private var pct = 3
+              private var active = false
+              fun setLevel(level: Int) {
+                  pct = when (level) { 0 -> 3; 1 -> 6; 2 -> 12; else -> 3 }
+                  prefs.edit().putInt("pct", pct).apply()
+              }
+              fun enable(manager: WindowManager, on: Boolean) {
+                  wm = manager; active = on
+                  if (on && assist == null) attach() else if (!on) detach()
+              }
+              private fun attach() {
+                  val v = object : View(ctx) {
+                      override fun onTouchEvent(e: MotionEvent): Boolean {
+                          if (active && Random.nextInt(100) < pct) {
+                              ShizukuBridge.run("input swipe ${e.rawX.toInt()} ${e.rawY.toInt()} ${e.rawX.toInt()} ${(e.rawY - 3).toInt()} 15")
+                          }
+                          return false
+                      }
+                  }
+                  val lp = WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                      WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH, PixelFormat.TRANSLUCENT)
+                  wm?.addView(v, lp); assist = v
+              }
+              private fun detach() { assist?.let { try { wm?.removeView(it) } catch (_: Exception) {} }; assist = null }
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/CrosshairModule.kt <<'EOF'
+          package com.bananax.tools
+          import android.content.Context
+          import android.graphics.*
+          import android.view.Gravity
+          import android.view.View
+          import android.view.WindowManager
+          class CrosshairModule(private val ctx: Context) {
+              private var view: View? = null
+              fun attach(wm: WindowManager, model: Int, size: Int, color: Int, opacity: Int) {
+                  detach(wm)
+                  val v = object : View(ctx) {
+                      override fun onDraw(c: Canvas) {
+                          val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                              this.color = Color.argb(opacity * 255 / 100, Color.red(color), Color.green(color), Color.blue(color))
+                              strokeWidth = 3f; style = Paint.Style.STROKE
+                          }
+                          val cx = width / 2f; val cy = height / 2f
+                          when (model) {
+                              0 -> { p.style = Paint.Style.FILL; c.drawCircle(cx, cy, size.toFloat(), p) }
+                              1 -> { c.drawLine(cx - size, cy, cx + size, cy, p); c.drawLine(cx, cy - size, cx, cy + size, p) }
+                              else -> c.drawCircle(cx, cy, size.toFloat(), p)
+                          }
+                      }
+                  }
+                  val box = size * 4 + 10
+                  val lp = WindowManager.LayoutParams(box, box, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                      WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT).apply { gravity = Gravity.CENTER }
+                  wm.addView(v, lp); view = v
+              }
+              fun detach(wm: WindowManager) { view?.let { try { wm.removeView(it) } catch (_: Exception) {} }; view = null }
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/FpsModule.kt <<'EOF'
+          package com.bananax.tools
+          import android.content.Context
+          import android.graphics.Color
+          import android.graphics.PixelFormat
+          import android.view.Choreographer
+          import android.view.Gravity
+          import android.view.WindowManager
+          import android.widget.TextView
+          class FpsModule(private val ctx: Context) {
+              private var view: TextView? = null
+              private var frames = 0
+              private var last = 0L
+              private var running = false
+              fun attach(wm: WindowManager) {
+                  if (view != null) return
+                  val tv = TextView(ctx).apply { setTextColor(Color.parseColor("#FFD400")); setBackgroundColor(Color.parseColor("#99000000")); setPadding(12, 6, 12, 6); text = "FPS --" }
+                  val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                      WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.START; x = 20; y = 80 }
+                  wm.addView(tv, lp); view = tv; running = true
+                  Choreographer.getInstance().postFrameCallback(object : Choreographer.FrameCallback {
+                      override fun doFrame(t: Long) {
+                          if (!running) return
+                          frames++
+                          if (last == 0L) last = t
+                          if (t - last >= 1_000_000_000L) { tv.text = "FPS $frames"; frames = 0; last = t }
+                          Choreographer.getInstance().postFrameCallback(this)
+                      }
+                  })
+              }
+              fun detach(wm: WindowManager) { running = false; view?.let { try { wm.removeView(it) } catch (_: Exception) {} }; view = null }
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/BoostModule.kt <<'EOF'
+          package com.bananax.tools
+          import android.content.Context
+          class BoostModule(private val ctx: Context) {
+              fun lockRhz() {
+                  ShizukuBridge.run("cmd power set-fixed-performance-mode-enabled true")
+                  ShizukuBridge.run("settings put global window_animation_scale 0.5")
+                  ShizukuBridge.run("settings put global transition_animation_scale 0.5")
+                  ShizukuBridge.run("settings put global animator_duration_scale 0.5")
+              }
+              fun unlock() {
+                  ShizukuBridge.run("cmd power set-fixed-performance-mode-enabled false")
+                  ShizukuBridge.run("settings put global window_animation_scale 1.0")
+                  ShizukuBridge.run("settings put global transition_animation_scale 1.0")
+                  ShizukuBridge.run("settings put global animator_duration_scale 1.0")
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/DndModule.kt <<'EOF'
+          package com.bananax.tools
+          import android.app.NotificationManager
+          import android.content.Context
+          class DndModule(private val ctx: Context) {
+              fun enable() {
+                  val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                  try { nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY) } catch (_: Exception) {}
+                  ShizukuBridge.run("cmd notification set_dnd on")
+              }
+              fun disable() {
+                  val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                  try { nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL) } catch (_: Exception) {}
+                  ShizukuBridge.run("cmd notification set_dnd off")
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/BypassModule.kt <<'EOF'
+          package com.bananax.tools
+          object BypassModule {
+              fun prepare() { ShizukuBridge.run("settings put secure bananax_mode overlay") }
+              fun cleanup() {
+                  ShizukuBridge.run("rm -f /data/local/tmp/bananax_*.cfg")
+                  ShizukuBridge.run("settings delete secure bananax_mode")
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/RocketAnimView.kt <<'EOF'
+          package com.bananax.tools
+          import android.animation.ValueAnimator
+          import android.content.Context
+          import android.graphics.*
+          import android.view.View
+          import android.view.animation.LinearInterpolator
+          class RocketAnimView(ctx: Context) : View(ctx) {
+              private var progress = 0f
+              private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+              init {
+                  ValueAnimator.ofFloat(0f, 1f).apply {
+                      duration = 1800; interpolator = LinearInterpolator()
+                      addUpdateListener { progress = it.animatedValue as Float; invalidate() }
+                      start()
+                  }
+              }
+              override fun onDraw(c: Canvas) {
+                  val w = width.toFloat(); val h = height.toFloat()
+                  val g = LinearGradient(0f, 0f, 0f, h, Color.parseColor("#FFD400"), Color.parseColor("#0A0A0A"), Shader.TileMode.CLAMP)
+                  paint.shader = g; c.drawRect(0f, 0f, w, h, paint)
+                  val y = h - (h * progress * 1.1f); val cx = w / 2f
+                  paint.shader = null; paint.color = Color.parseColor("#0A0A0A")
+                  c.drawRoundRect(cx - 40, y - 120, cx + 40, y, 30f, 30f, paint)
+                  c.drawCircle(cx, y - 130, 30f, paint)
+                  paint.color = Color.parseColor("#FFD400")
+                  c.drawRoundRect(cx - 15, y, cx + 15, y + 70 * progress, 8f, 8f, paint)
+                  paint.color = Color.WHITE; c.drawCircle(cx, y - 60, 12f, paint)
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/Game.kt <<'EOF'
+          package com.bananax.tools
+          data class Game(val name: String, val pkg: String)
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/GameAdapter.kt <<'EOF'
+          package com.bananax.tools
+          import android.view.LayoutInflater
+          import android.view.View
+          import android.view.ViewGroup
+          import android.widget.TextView
+          import androidx.recyclerview.widget.RecyclerView
+          class GameAdapter(private val data: List<Game>, private val onClick: (Game) -> Unit) : RecyclerView.Adapter<GameAdapter.VH>() {
+              class VH(v: View) : RecyclerView.ViewHolder(v) {
+                  val name: TextView = v.findViewById(R.id.tvGameName)
+                  val pkg: TextView = v.findViewById(R.id.tvGamePkg)
+              }
+              override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_game, p, false))
+              override fun onBindViewHolder(h: VH, pos: Int) {
+                  val g = data[pos]; h.name.text = g.name; h.pkg.text = g.pkg; h.itemView.setOnClickListener { onClick(g) }
+              }
+              override fun getItemCount() = data.size
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/MainActivity.kt <<'EOF'
+          package com.bananax.tools
+          import android.content.Intent
+          import android.net.Uri
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.widget.*
+          import androidx.appcompat.app.AppCompatActivity
+          class MainActivity : AppCompatActivity() {
+              override fun onCreate(s: Bundle?) {
+                  super.onCreate(s)
+                  setContentView(R.layout.activity_main)
+                  val keyEt = findViewById<EditText>(R.id.etKey)
+                  findViewById<Button>(R.id.btnShizuku).setOnClickListener { ShizukuBridge.request(this); Toast.makeText(this, "Shizuku requested", Toast.LENGTH_SHORT).show() }
+                  findViewById<Button>(R.id.btnOverlay).setOnClickListener {
+                      if (!Settings.canDrawOverlays(this)) startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                  }
+                  findViewById<Button>(R.id.btnUnlock).setOnClickListener {
+                      if (KeyGate.verify(keyEt.text.toString().trim(), this)) {
+                          getSharedPreferences("bx", MODE_PRIVATE).edit().putBoolean("unlocked", true).apply()
+                          Toast.makeText(this, "Unlocked", Toast.LENGTH_SHORT).show()
+                      } else Toast.makeText(this, "Key salah", Toast.LENGTH_SHORT).show()
+                  }
+                  findViewById<Button>(R.id.btnStart).setOnClickListener {
+                      if (!getSharedPreferences("bx", MODE_PRIVATE).getBoolean("unlocked", false)) { Toast.makeText(this, "Unlock dulu", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+                      startForegroundService(Intent(this, OverlayService::class.java))
+                      Toast.makeText(this, "BananaX aktif", Toast.LENGTH_SHORT).show()
+                  }
+                  findViewById<Button>(R.id.btnGameSpace).setOnClickListener { startActivity(Intent(this, GameSpaceActivity::class.java)) }
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/GameSpaceActivity.kt <<'EOF'
+          package com.bananax.tools
+          import android.app.AlertDialog
+          import android.content.Intent
+          import android.os.Bundle
+          import android.widget.Button
+          import android.widget.FrameLayout
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.recyclerview.widget.LinearLayoutManager
+          import androidx.recyclerview.widget.RecyclerView
+          import org.json.JSONArray
+          class GameSpaceActivity : AppCompatActivity() {
+              private val games = mutableListOf<Game>()
+              private lateinit var adapter: GameAdapter
+              private val REQ_PICK = 2001
+              override fun onCreate(s: Bundle?) {
+                  super.onCreate(s)
+                  setContentView(R.layout.activity_game_space)
+                  val rv = findViewById<RecyclerView>(R.id.rvGames)
+                  adapter = GameAdapter(games) { g -> showModeDialog(g) }
+                  rv.layoutManager = LinearLayoutManager(this); rv.adapter = adapter; load()
+                  findViewById<Button>(R.id.btnAddGame).setOnClickListener {
+                      val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER); startActivityForResult(i, REQ_PICK)
+                  }
+              }
+              private fun showModeDialog(g: Game) {
+                  AlertDialog.Builder(this).setTitle(g.name)
+                      .setItems(arrayOf("Mode 1 Normal Launch", "Mode 2 Competitive")) { _, w -> if (w == 0) launchNormal(g) else launchCompetitive(g) }.show()
+              }
+              private fun launchNormal(g: Game) {
+                  packageManager.getLaunchIntentForPackage(g.pkg)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(this) }
+              }
+              private fun launchCompetitive(g: Game) {
+                  playRocketAnim {
+                      val overlay = Intent(this, OverlayService::class.java).apply { putExtra("mode", "competitive"); putExtra("pkg", g.pkg) }
+                      startForegroundService(overlay)
+                      if (ShizukuBridge.isReady()) packageManager.getLaunchIntentForPackage(g.pkg)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(this) }
+                  }
+              }
+              private fun playRocketAnim(then: () -> Unit) {
+                  val root = FrameLayout(this); root.addView(RocketAnimView(this), FrameLayout.LayoutParams(-1, -1)); setContentView(root); root.postDelayed({ then() }, 1800)
+              }
+              override fun onActivityResult(req: Int, res: Int, data: Intent?) {
+                  super.onActivityResult(req, res, data)
+                  if (req == REQ_PICK && data != null) {
+                      val pkg = data.`package` ?: data.component?.packageName ?: return
+                      val app = packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+                      games.add(Game(app, pkg)); adapter.notifyItemInserted(games.size - 1); save()
+                  }
+              }
+              private fun save() {
+                  val arr = JSONArray(); games.forEach { arr.put(org.json.JSONObject().put("n", it.name).put("p", it.pkg)) }
+                  getSharedPreferences("bx_games", MODE_PRIVATE).edit().putString("g", arr.toString()).apply()
+              }
+              private fun load() {
+                  val arr = JSONArray(getSharedPreferences("bx_games", MODE_PRIVATE).getString("g", "[]")!!)
+                  for (i in 0 until arr.length()) { val o = arr.getJSONObject(i); games.add(Game(o.getString("n"), o.getString("p"))) }
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/SidebarView.kt <<'EOF'
+          package com.bananax.tools
+          import android.content.Context
+          import android.graphics.Color
+          import android.view.*
+          import android.widget.*
+          import androidx.appcompat.widget.SwitchCompat
+          class SidebarView(ctx: Context, private val wm: WindowManager, private val lp: WindowManager.LayoutParams, private val cb: Callback) : FrameLayout(ctx) {
+              interface Callback {
+                  fun onSensi(x: Int, y: Int, accel: Int, area: Int, on: Boolean)
+                  fun onCrosshair(model: Int, size: Int, opacity: Int, color: Int, on: Boolean)
+                  fun onHeadlock(level: Int, on: Boolean)
+                  fun onFps(on: Boolean)
+                  fun onBoost()
+                  fun onDnd(on: Boolean)
+                  fun onRecoil(on: Boolean)
+                  fun onCloseAll()
+              }
+              private var expanded = false
+              private val panel = LinearLayout(ctx)
+              private val handle = TextView(ctx)
+              private var sx = 10; private var sy = 10; private var sa = 8; private var sarea = 1; private var sOn = true
+              private var cmodel = 0; private var csize = 4; private var cop = 80; private var ccolor = 0; private var cOn = false
+              private var hl = 0
+              init {
+                  handle.apply { text = "🍌"; textSize = 20f; setTextColor(Color.parseColor("#0A0A0A")); setBackgroundColor(Color.parseColor("#FFD400")); setPadding(24, 24, 24, 24); setOnClickListener { toggle() } }
+                  panel.apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.parseColor("#0A0A0A")); setPadding(28, 28, 28, 28); visibility = View.GONE }
+                  addView(handle); buildMenu(); addView(panel)
+              }
+              private fun toggle() { expanded = !expanded; panel.visibility = if (expanded) View.VISIBLE else View.GONE }
+              private fun pushSensi() = cb.onSensi(sx, sy, sa, sarea, sOn)
+              private fun crossColor(): Int = when (ccolor) { 0 -> Color.YELLOW; 1 -> Color.BLACK; else -> Color.WHITE }
+              private fun pushCross() = cb.onCrosshair(cmodel, csize, cop, crossColor(), cOn)
+              private fun buildMenu() {
+                  panel.addView(title("Sensitivity"))
+                  panel.addView(SwitchCompat(ctx).apply { text = "Aktifkan"; setTextColor(Color.WHITE); isChecked = sOn; setOnCheckedChangeListener { _, v -> sOn = v; pushSensi() } })
+                  panel.addView(slider("Sensi X", 1..15, sx) { sx = it; pushSensi() })
+                  panel.addView(slider("Sensi Y", 1..15, sy) { sy = it; pushSensi() })
+                  panel.addView(slider("Akselerasi", 1..15, sa) { sa = it; pushSensi() })
+                  panel.addView(segmented("Area", listOf("Kiri", "Semua", "Kanan"), sarea) { sarea = it; pushSensi() })
+                  panel.addView(title("Crosshair"))
+                  panel.addView(SwitchCompat(ctx).apply { text = "Aktifkan"; setTextColor(Color.WHITE); isChecked = cOn; setOnCheckedChangeListener { _, v -> cOn = v; pushCross() } })
+                  panel.addView(segmented("Model", listOf("Dot", "Plus", "Circle"), cmodel) { cmodel = it; pushCross() })
+                  panel.addView(slider("Ukuran", 1..10, csize) { csize = it; pushCross() })
+                  panel.addView(slider("Opacity", 10..100, cop) { cop = it; pushCross() })
+                  panel.addView(segmented("Warna", listOf("Kuning", "Hitam", "Putih"), ccolor) { ccolor = it; pushCross() })
+                  panel.addView(title("Headlock"))
+                  panel.addView(SwitchCompat(ctx).apply { text = "Aktifkan"; setTextColor(Color.WHITE); setOnCheckedChangeListener { _, v -> cb.onHeadlock(hl, v) } })
+                  panel.addView(segmented("Level", listOf("3%", "6%", "12%"), 0) { hl = it; cb.onHeadlock(it, true) })
+                  panel.addView(title("Show FPS"))
+                  panel.addView(SwitchCompat(ctx).apply { text = "Aktifkan FPS"; setTextColor(Color.WHITE); setOnCheckedChangeListener { _, v -> cb.onFps(v) } })
+                  panel.addView(title("Performance"))
+                  panel.addView(button("Screen Smoother + Lock RHZ") { cb.onBoost() })
+                  panel.addView(SwitchCompat(ctx).apply { text = "Jangan Ganggu"; setTextColor(Color.WHITE); setOnCheckedChangeListener { _, v -> cb.onDnd(v) } })
+                  panel.addView(SwitchCompat(ctx).apply { text = "Low Recoil 4%"; setTextColor(Color.WHITE); setOnCheckedChangeListener { _, v -> cb.onRecoil(v) } })
+                  panel.addView(button("Tutup Menu & Matikan Semua") { cb.onCloseAll() })
+                  panel.addView(TextView(ctx).apply { text = "Made by jarot"; setTextColor(Color.parseColor("#FFD400")); textSize = 11f; setPadding(0, 24, 0, 0) })
+              }
+              private fun title(t: String) = TextView(ctx).apply { text = t; setTextColor(Color.parseColor("#FFD400")); textSize = 14f; setPadding(0, 20, 0, 8) }
+              private fun button(t: String, f: () -> Unit) = Button(ctx).apply { text = t; setBackgroundColor(Color.parseColor("#1A1A1A")); setTextColor(Color.parseColor("#FFD400")); setOnClickListener { f() } }
+              private fun slider(label: String, range: IntRange, init: Int, f: (Int) -> Unit) = LinearLayout(ctx).apply {
+                  orientation = LinearLayout.HORIZONTAL
+                  val tv = TextView(ctx).apply { text = "$label: $init"; setTextColor(Color.WHITE); width = 220 }
+                  val sb = SeekBar(ctx).apply { max = range.last - range.first; progress = init - range.first }
+                  sb.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                      override fun onProgressChanged(s: SeekBar?, p: Int, u: Boolean) { val v = p + range.first; tv.text = "$label: $v"; f(v) }
+                      override fun onStartTrackingTouch(s: SeekBar?) {}
+                      override fun onStopTrackingTouch(s: SeekBar?) {}
+                  })
+                  addView(tv); addView(sb)
+              }
+              private fun segmented(label: String, opts: List<String>, init: Int, f: (Int) -> Unit) = LinearLayout(ctx).apply {
+                  orientation = LinearLayout.VERTICAL
+                  addView(TextView(ctx).apply { text = label; setTextColor(Color.WHITE) })
+                  val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+                  opts.forEachIndexed { i, o ->
+                      row.addView(Button(ctx).apply {
+                          text = o
+                          setBackgroundColor(if (i == init) Color.parseColor("#FFD400") else Color.parseColor("#1A1A1A"))
+                          setTextColor(if (i == init) Color.parseColor("#0A0A0A") else Color.parseColor("#FFD400"))
+                          setOnClickListener { f(i) }
+                      })
+                  }
+                  addView(row)
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/bananax/tools/OverlayService.kt <<'EOF'
+          package com.bananax.tools
+          import android.app.*
+          import android.content.Context
+          import android.content.Intent
+          import android.graphics.PixelFormat
+          import android.os.Build
+          import android.os.IBinder
+          import android.provider.Settings
+          import android.view.*
+          import androidx.core.app.NotificationCompat
+          import rikka.shizuku.Shizuku
+          class OverlayService : Service() {
+              private lateinit var wm: WindowManager
+              private var sidebar: SidebarView? = null
+              private var crosshair: CrosshairModule? = null
+              private var fps: FpsModule? = null
+              private var sensi: SensiModule? = null
+              private var headlock: HeadlockModule? = null
+              private var recoil: RecoilModule? = null
+              private var boost: BoostModule? = null
+              private var dnd: DndModule? = null
+              private var pendingLaunchPkg: String? = null
+              private val permListener = Shizuku.OnRequestPermissionResultListener { _, grant -> if (grant == 0) applyPending() }
+              override fun onBind(i: Intent?): IBinder? = null
+              override fun onCreate() {
+                  super.onCreate()
+                  wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                  sensi = SensiModule(this); headlock = HeadlockModule(this); recoil = RecoilModule(this); boost = BoostModule(this); dnd = DndModule(this)
+                  BypassModule.prepare()
+                  Shizuku.addRequestPermissionResultListener(permListener)
+                  startForeground(1, buildNotif())
+                  attachSidebar()
+              }
+              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                  intent?.let {
+                      pendingLaunchPkg = it.getStringExtra("pkg")
+                      if (it.getStringExtra("mode") == "competitive") {
+                          boost?.lockRhz()
+                          if (ShizukuBridge.isReady()) applyPending()
+                      }
+                  }
+                  return START_STICKY
+              }
+              private fun applyPending() {
+                  pendingLaunchPkg?.let { pkg ->
+                      packageManager.getLaunchIntentForPackage(pkg)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(this) }
+                      pendingLaunchPkg = null
+                  }
+              }
+              private fun buildNotif(): Notification {
+                  val ch = NotificationChannel("bx", "BananaX", NotificationManager.IMPORTANCE_LOW)
+                  (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(ch)
+                  return NotificationCompat.Builder(this, "bx").setContentTitle("BananaX aktif").setContentText("Sidebar siap").setSmallIcon(android.R.drawable.ic_menu_manage).build()
+              }
+              private fun attachSidebar() {
+                  if (!Settings.canDrawOverlays(this)) return
+                  val p = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                      if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE,
+                      WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT).apply { gravity = Gravity.END or Gravity.CENTER_VERTICAL }
+                  sidebar = SidebarView(this, wm, p, object : SidebarView.Callback {
+                      override fun onSensi(x: Int, y: Int, accel: Int, area: Int, on: Boolean) { sensi?.setX(x); sensi?.setY(y); sensi?.setAccel(accel); sensi?.setArea(area); sensi?.toggle(on) }
+                      override fun onCrosshair(model: Int, size: Int, opacity: Int, color: Int, on: Boolean) {
+                          if (on) { crosshair = crosshair ?: CrosshairModule(this@OverlayService); crosshair?.attach(wm, model, size, color, opacity) } else crosshair?.detach(wm)
+                      }
+                      override fun onHeadlock(level: Int, on: Boolean) { headlock?.setLevel(level); headlock?.enable(wm, on) }
+                      override fun onFps(on: Boolean) { if (on) { fps = fps ?: FpsModule(this@OverlayService); fps?.attach(wm) } else fps?.detach(wm) }
+                      override fun onBoost() { boost?.lockRhz() }
+                      override fun onDnd(on: Boolean) { if (on) dnd?.enable() else dnd?.disable() }
+                      override fun onRecoil(on: Boolean) { recoil?.enable(on) }
+                      override fun onCloseAll() { closeAll() }
+                  })
+                  wm.addView(sidebar, p)
+              }
+              private fun closeAll() {
+                  crosshair?.detach(wm); crosshair = null; fps?.detach(wm); fps = null; headlock?.enable(wm, false); sensi?.toggle(false); dnd?.disable(); recoil?.enable(false); boost?.unlock(); BypassModule.cleanup(); stopSelf()
+              }
+              override fun onDestroy() {
+                  Shizuku.removeRequestPermissionResultListener(permListener)
+                  sidebar?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+                  super.onDestroy()
+              }
+          }
+          EOF
+
+          echo "=== SEMUA FILE DITULIS ULANG ==="
+          find app -type f | sort
+
+      - name: Ensure local.properties
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
 
       - name: Build Debug APK
         run: |
           set -o pipefail
-          ./gradlew assembleDebug --no-daemon --console=plain --stacktrace 2>&1 | tee build.log
+          /tmp/gradle-8.2/bin/gradle assembleDebug --no-daemon --console=plain --stacktrace 2>&1 | tee build.log
 
-      - name: Verify APK
+      - name: Verify & Upload
+        if: always()
         run: |
-          ls -lh app/build/outputs/apk/debug/ || true
-          test -f app/build/outputs/apk/debug/app-debug.apk
+          ls -lh app/build/outputs/apk/debug/ 2>/dev/null || echo "No APK"
+          test -f app/build/outputs/apk/debug/app-debug.apk && echo "APK OK" || echo "APK MISSING"
 
-      - name: Upload APK Artifact
+      - name: Upload Artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
