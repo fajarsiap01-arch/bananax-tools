@@ -1,0 +1,4 @@
+-keep class rikka.shizuku.** { *; }
+-keep class com.bananax.tools.KeyGate { *; }
+-keep class com.bananax.tools.ShizukuBridge { *; }
+-dontwarn rikka.shizuku.**
