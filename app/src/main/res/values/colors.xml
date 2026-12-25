@@ -1,0 +1,8 @@
+<resources>
+    <color name="yellow">#FFD400</color>
+    <color name="yellow_dark">#B89600</color>
+    <color name="black">#0A0A0A</color>
+    <color name="black_soft">#1A1A1A</color>
+    <color name="white">#FFFFFF</color>
+    <color name="gray">#8A8A8A</color>
+</resources>
