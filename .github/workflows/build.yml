@@ -1,23 +1,152 @@
 name: Build BananaX APK
-on: [push, workflow_dispatch]
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
-      - uses: android-actions/setup-android@v3
-      - name: Install SDK
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK platform 34 & build-tools
         run: |
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-      - name: Build
+
+      - name: Flatten & fix structure (anti-nested & anti-0B)
+        run: |
+          set -e
+          shopt -s nullglob
+          echo "=== BEFORE ==="
+          ls -la
+
+          # 1. Kalau folder BananaX ke-nest di root, tarik keluar
+          if [ -d "BananaX" ] && [ ! -d "app" ]; then
+            echo ">> Flatten BananaX/ ke root"
+            mv BananaX/* . 2>/dev/null || true
+            mv BananaX/.github . 2>/dev/null || true
+            rm -rf BananaX
+          fi
+
+          # 2. Kalau upload zip BananaX.zip di root, ekstrak
+          if [ -f "BananaX.zip" ] && [ ! -d "app" ]; then
+            echo ">> Extract BananaX.zip"
+            unzip -o -q BananaX.zip
+            if [ -d "BananaX" ] && [ ! -d "app" ]; then
+              mv BananaX/* . 2>/dev/null || true
+              mv BananaX/.github . 2>/dev/null || true
+              rm -rf BananaX
+            fi
+          fi
+
+          # 3. Bikin folder struktural kalau belum ada
+          mkdir -p app/src/main/java/com/bananax/tools
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
+
+          # 4. Pindahin res nyasar di root ke app/src/main/res
+          if [ -d "res" ] && [ ! -f "app/src/main/res/layout/activity_main.xml" ]; then
+            echo ">> Pindah res/ ke app/src/main/res"
+            cp -r res/* app/src/main/res/ 2>/dev/null || true
+            rm -rf res
+          fi
+
+          # 5. Pindahin *.kt nyasar di root
+          if ls *.kt >/dev/null 2>&1; then
+            echo ">> Pindah .kt ke app/src/main/java/com/bananax/tools"
+            mv *.kt app/src/main/java/com/bananax/tools/ 2>/dev/null || true
+          fi
+
+          # 6. Pindahin AndroidManifest nyasar
+          if [ -f "AndroidManifest.xml" ] && [ ! -f "app/src/main/AndroidManifest.xml" ]; then
+            echo ">> Pindah AndroidManifest.xml"
+            mv AndroidManifest.xml app/src/main/ 2>/dev/null || true
+          fi
+
+          # 7. Hapus gradlew/gradlew.bat yang korup (0B / < 10 baris)
+          if [ -f gradlew ]; then
+            LINES=$(wc -l < gradlew || echo 0)
+            SIZE=$(stat -c%s gradlew || echo 0)
+            if [ "$LINES" -lt 10 ] || [ "$SIZE" -lt 100 ]; then
+              echo ">> gradlew korup ($LINES baris, $SIZE bytes) — hapus"
+              rm -f gradlew gradlew.bat
+            fi
+          fi
+
+          # 8. Hapus gradle-wrapper.jar korup
+          if [ -f gradle/wrapper/gradle-wrapper.jar ]; then
+            JSIZE=$(stat -c%s gradle/wrapper/gradle-wrapper.jar || echo 0)
+            if [ "$JSIZE" -lt 1000 ]; then
+              echo ">> gradle-wrapper.jar korup ($JSIZE bytes) — hapus"
+              rm -rf gradle/wrapper
+            fi
+          fi
+
+          echo "=== AFTER ==="
+          ls -la
+          find app -type f 2>/dev/null | head -40
+
+      - name: Ensure Gradle 8.2 & valid wrapper
+        run: |
+          set -e
+          # Download gradle 8.2 system buat generate wrapper
+          cd /tmp
+          if [ ! -d "/tmp/gradle-8.2" ]; then
+            wget -q -c https://services.gradle.org/distributions/gradle-8.2-bin.zip
+            unzip -q -o gradle-8.2-bin.zip
+          fi
+          export PATH=/tmp/gradle-8.2/bin:$PATH
+          gradle --version
+
+          cd $GITHUB_WORKSPACE
+          if [ ! -f gradlew ] || [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            echo ">> Generate wrapper 8.2"
+            gradle wrapper --gradle-version 8.2 --distribution-type bin
+          fi
+          chmod +x gradlew
+          sed -i 's/\r$//' gradlew
+
+      - name: Write local.properties + fix XML ampersand
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          chmod +x gradlew || true
-          ./gradlew assembleDebug --no-daemon --console=plain
-      - uses: actions/upload-artifact@v4
+          # fix & mentah di XML
+          grep -rl '&' app/src/main/res --include="*.xml" 2>/dev/null | while read f; do
+            # hanya fix kalau bukan entity valid
+            perl -i -pe 's/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/&amp;/g' "$f" || true
+          done
+
+      - name: Build Debug APK
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon --console=plain --stacktrace 2>&1 | tee build.log
+
+      - name: Verify APK
+        run: |
+          ls -lh app/build/outputs/apk/debug/ || true
+          test -f app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: BananaX-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            build.log
+          if-no-files-found: warn
+          retention-days: 30
