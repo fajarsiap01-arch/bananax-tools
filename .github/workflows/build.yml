@@ -34,8 +34,6 @@ jobs:
           sdkmanager --version
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          ls $ANDROID_HOME/platforms
-          ls $ANDROID_HOME/build-tools
 
       - name: Download Gradle 8.2
         run: |
@@ -757,7 +755,7 @@ jobs:
           import android.widget.*
           import androidx.appcompat.widget.SwitchCompat
           class SidebarView(
-              ctx: Context,
+              private val ctx: Context,
               private val wm: WindowManager,
               private val lp: WindowManager.LayoutParams,
               private val cb: Callback
@@ -1040,9 +1038,6 @@ jobs:
 
           echo "=== SOURCE WRITTEN ==="
           find app/src/main -type f | sort
-
-      - name: Write local.properties
-        run: echo "sdk.dir=$HOME/android-sdk" > local.properties
 
       - name: Build Debug APK
         run: |
