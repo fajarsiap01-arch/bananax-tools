@@ -19,16 +19,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
+      - name: Install Android SDK manually
         run: |
+          set -e
+          export ANDROID_HOME=$HOME/android-sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          mkdir -p $ANDROID_HOME/cmdline-tools
+          cd $ANDROID_HOME/cmdline-tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q commandlinetools-linux-11076708_latest.zip
+          mv cmdline-tools latest
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
+          which sdkmanager
+          sdkmanager --version
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          ls $ANDROID_HOME/platforms
+          ls $ANDROID_HOME/build-tools
 
       - name: Download Gradle 8.2
         run: |
+          set -e
           cd /tmp
           wget -q -c https://services.gradle.org/distributions/gradle-8.2-bin.zip
           unzip -q -o gradle-8.2-bin.zip
@@ -76,6 +87,10 @@ jobs:
           android.useAndroidX=true
           android.nonTransitiveRClass=true
           kotlin.code.style=official
+          EOF
+
+          cat > local.properties <<EOF
+          sdk.dir=$HOME/android-sdk
           EOF
 
           cat > app/build.gradle <<'EOF'
@@ -1027,10 +1042,13 @@ jobs:
           find app/src/main -type f | sort
 
       - name: Write local.properties
-        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+        run: echo "sdk.dir=$HOME/android-sdk" > local.properties
 
       - name: Build Debug APK
         run: |
+          export ANDROID_HOME=$HOME/android-sdk
+          export ANDROID_SDK_ROOT=$HOME/android-sdk
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
           set -o pipefail
           /tmp/gradle-8.2/bin/gradle assembleDebug --no-daemon --console=plain --stacktrace 2>&1 | tee build.log
 
