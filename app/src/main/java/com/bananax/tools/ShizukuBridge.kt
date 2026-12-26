@@ -8,11 +8,7 @@ object ShizukuBridge {
         if (Shizuku.isPreV11()) { Shizuku.requestPermission(REQ); return }
         if (Shizuku.checkSelfPermission() != 0) Shizuku.requestPermission(REQ)
     }
-    fun run(cmd: String): String {
-        if (!isReady()) return ""
-        return try {
-            val p = Shizuku.newProcess(arrayOf("sh", "-c", cmd), null, null)
-            p.inputStream.bufferedReader().readText()
-        } catch (_: Throwable) { "" }
-    }
+    // Shell execution is unavailable through the public Shizuku API.
+    // Keep unsupported controls inactive rather than claiming success.
+    fun run(cmd: String): String = ""
 }
