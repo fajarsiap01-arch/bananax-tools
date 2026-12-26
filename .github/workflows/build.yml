@@ -144,6 +144,7 @@ jobs:
                       </intent-filter>
                   </activity>
                   <activity android:name=".GameSpaceActivity" android:exported="false" />
+                  <activity android:name=".ActivationActivity" android:exported="false" />
                   <service
                       android:name=".OverlayService"
                       android:exported="false"
@@ -172,40 +173,40 @@ jobs:
           cat > app/src/main/res/values/themes.xml <<'EOF'
           <resources>
               <style name="Theme.BananaX" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-                  <item name="android:statusBarColor">#070907</item>
-                  <item name="android:navigationBarColor">#070907</item>
-                  <item name="android:windowBackground">#070907</item>
+                  <item name="android:statusBarColor">#060A08</item>
+                  <item name="android:navigationBarColor">#060A08</item>
+                  <item name="android:windowBackground">#060A08</item>
               </style>
           </resources>
           EOF
 
           cat > app/src/main/res/drawable/bg_card.xml <<'EOF'
           <shape xmlns:android="http://schemas.android.com/apk/res/android">
-              <solid android:color="#111511" />
-              <stroke android:width="1dp" android:color="#1F2A1F" />
-              <corners android:radius="18dp" />
+              <solid android:color="#0E1411" />
+              <stroke android:width="1dp" android:color="#1F2D26" />
+              <corners android:radius="20dp" />
           </shape>
           EOF
 
           cat > app/src/main/res/drawable/bg_panel.xml <<'EOF'
           <shape xmlns:android="http://schemas.android.com/apk/res/android">
-              <solid android:color="#101410" />
-              <stroke android:width="1dp" android:color="#263326" />
-              <corners android:radius="24dp" />
+              <solid android:color="#0B110E" />
+              <stroke android:width="1dp" android:color="#24352C" />
+              <corners android:radius="26dp" />
           </shape>
           EOF
 
           cat > app/src/main/res/drawable/bg_pill.xml <<'EOF'
           <shape xmlns:android="http://schemas.android.com/apk/res/android">
-              <solid android:color="#18221A" />
-              <stroke android:width="1dp" android:color="#FFD400" />
+              <solid android:color="#14231D" />
+              <stroke android:width="1dp" android:color="#00E0A4" />
               <corners android:radius="28dp" />
           </shape>
           EOF
 
-          cat > app/src/main/res/drawable/bg_btn_start.xml <<'EOF'
+          cat > app/src/main/res/drawable/bg_btn_green.xml <<'EOF'
           <shape xmlns:android="http://schemas.android.com/apk/res/android">
-              <gradient android:startColor="#FFD400" android:endColor="#C99E00" android:angle="0"/>
+              <gradient android:startColor="#00E0A4" android:endColor="#00A87A" android:angle="0"/>
               <corners android:radius="28dp" />
           </shape>
           EOF
@@ -214,7 +215,7 @@ jobs:
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="48dp" android:height="48dp"
               android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFD400"
+              <path android:fillColor="#00E0A4"
                   android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8z" />
           </vector>
           EOF
@@ -223,7 +224,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:orientation="vertical"
-              android:background="#070907"
+              android:background="#060A08"
               android:layout_width="match_parent"
               android:layout_height="match_parent">
 
@@ -239,24 +240,23 @@ jobs:
                       android:layout_weight="1"
                       android:layout_height="wrap_content">
                       <TextView
-                          android:text="Ruangan"
+                          android:text="Game"
                           android:textColor="#FFFFFF"
-                          android:textSize="26sp"
+                          android:textSize="28sp"
                           android:textStyle="bold"
                           android:layout_width="wrap_content"
                           android:layout_height="wrap_content" />
                       <TextView
-                          android:text="BananaX System"
-                          android:textColor="#7D8A7D"
-                          android:textSize="12sp"
+                          android:text="VIP BY REZZXNEWERA"
+                          android:textColor="#6F8178"
+                          android:textSize="11sp"
                           android:layout_width="wrap_content"
                           android:layout_height="wrap_content" />
                   </LinearLayout>
 
                   <TextView
-                      android:id="@+id/tvStatusTop"
-                      android:text="Aktif"
-                      android:textColor="#FFD400"
+                      android:text="VIP"
+                      android:textColor="#00E0A4"
                       android:background="@drawable/bg_pill"
                       android:paddingHorizontal="16dp"
                       android:paddingVertical="8dp"
@@ -267,19 +267,16 @@ jobs:
 
               <LinearLayout
                   android:orientation="vertical"
-                  android:background="@drawable/bg_panel"
+                  android:background="@drawable/bg_card"
                   android:padding="18dp"
                   android:layout_marginHorizontal="16dp"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content">
 
                   <TextView
-                      android:id="@+id/tvClock"
-                      android:text="07:10"
-                      android:textColor="#FFFFFF"
-                      android:textSize="18sp"
-                      android:textStyle="bold"
-                      android:layout_gravity="center_horizontal"
+                      android:text="Kredit"
+                      android:textColor="#8EA096"
+                      android:textSize="12sp"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content" />
 
@@ -289,65 +286,24 @@ jobs:
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content">
 
-                      <LinearLayout
-                          android:orientation="vertical"
-                          android:gravity="center"
+                      <Button
+                          android:id="@+id/btnActivation"
+                          android:text="Aktivasi"
+                          android:textColor="#00E0A4"
+                          android:background="@drawable/bg_pill"
                           android:layout_width="0dp"
                           android:layout_weight="1"
-                          android:layout_height="wrap_content">
-                          <TextView android:id="@+id/tvRam"
-                              android:text="48%"
-                              android:textColor="#FFD400"
-                              android:textSize="22sp"
-                              android:textStyle="bold"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content" />
-                          <TextView android:text="RAM"
-                              android:textColor="#7D8A7D"
-                              android:textSize="10sp"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content" />
-                      </LinearLayout>
+                          android:layout_height="48dp" />
 
-                      <LinearLayout
-                          android:orientation="vertical"
-                          android:gravity="center"
+                      <Button
+                          android:id="@+id/btnSidebar"
+                          android:text="Mulai Sidebar"
+                          android:textColor="#060A08"
+                          android:background="@drawable/bg_btn_green"
+                          android:layout_marginStart="10dp"
                           android:layout_width="0dp"
                           android:layout_weight="1"
-                          android:layout_height="wrap_content">
-                          <TextView android:id="@+id/tvFpsMain"
-                              android:text="60"
-                              android:textColor="#FFFFFF"
-                              android:textSize="26sp"
-                              android:textStyle="bold"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content" />
-                          <TextView android:text="FPS"
-                              android:textColor="#7D8A7D"
-                              android:textSize="10sp"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content" />
-                      </LinearLayout>
-
-                      <LinearLayout
-                          android:orientation="vertical"
-                          android:gravity="center"
-                          android:layout_width="0dp"
-                          android:layout_weight="1"
-                          android:layout_height="wrap_content">
-                          <TextView android:id="@+id/tvCpu"
-                              android:text="39%"
-                              android:textColor="#FFD400"
-                              android:textSize="22sp"
-                              android:textStyle="bold"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content" />
-                          <TextView android:text="CPU"
-                              android:textColor="#7D8A7D"
-                              android:textSize="10sp"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content" />
-                      </LinearLayout>
+                          android:layout_height="48dp" />
                   </LinearLayout>
               </LinearLayout>
 
@@ -359,8 +315,8 @@ jobs:
                   android:layout_height="wrap_content">
 
                   <TextView
-                      android:text="APLIKASI"
-                      android:textColor="#7D8A7D"
+                      android:text="PERPUSTAKAAN GAME"
+                      android:textColor="#8EA096"
                       android:textSize="12sp"
                       android:layout_weight="1"
                       android:layout_width="0dp"
@@ -368,13 +324,13 @@ jobs:
 
                   <Button
                       android:id="@+id/btnAddGame"
-                      android:text="+ Tambah"
-                      android:textColor="#FFD400"
+                      android:text="+ Tambah Game"
+                      android:textColor="#FFFFFF"
                       android:textSize="12sp"
-                      android:background="@drawable/bg_pill"
+                      android:background="@drawable/bg_card"
                       android:paddingHorizontal="14dp"
                       android:layout_width="wrap_content"
-                      android:layout_height="40dp" />
+                      android:layout_height="42dp" />
               </LinearLayout>
 
               <androidx.recyclerview.widget.RecyclerView
@@ -385,17 +341,38 @@ jobs:
                   android:layout_height="0dp"
                   android:layout_weight="1" />
 
-              <Button
-                  android:id="@+id/btnOpenSidebar"
-                  android:text="AKTIFKAN BANANAX"
-                  android:textColor="#070907"
-                  android:textStyle="bold"
-                  android:textSize="15sp"
-                  android:background="@drawable/bg_btn_start"
-                  android:layout_marginHorizontal="16dp"
-                  android:layout_marginBottom="14dp"
+              <LinearLayout
+                  android:orientation="horizontal"
+                  android:background="@drawable/bg_pill"
+                  android:gravity="center_vertical"
+                  android:padding="8dp"
+                  android:layout_marginHorizontal="24dp"
+                  android:layout_marginBottom="16dp"
                   android:layout_width="match_parent"
-                  android:layout_height="54dp" />
+                  android:layout_height="wrap_content">
+
+                  <TextView
+                      android:text="🎮"
+                      android:textSize="18sp"
+                      android:gravity="center"
+                      android:layout_width="0dp"
+                      android:layout_weight="1"
+                      android:layout_height="wrap_content" />
+                  <TextView
+                      android:text="👤"
+                      android:textSize="18sp"
+                      android:gravity="center"
+                      android:layout_width="0dp"
+                      android:layout_weight="1"
+                      android:layout_height="wrap_content" />
+                  <TextView
+                      android:text="⚙"
+                      android:textSize="18sp"
+                      android:gravity="center"
+                      android:layout_width="0dp"
+                      android:layout_weight="1"
+                      android:layout_height="wrap_content" />
+              </LinearLayout>
           </LinearLayout>
           EOF
 
@@ -414,7 +391,7 @@ jobs:
                   android:id="@+id/ivGameIcon"
                   android:layout_width="52dp"
                   android:layout_height="52dp"
-                  android:background="#1A241A" />
+                  android:background="#14231D" />
 
               <LinearLayout
                   android:orientation="vertical"
@@ -432,7 +409,7 @@ jobs:
                       android:layout_height="wrap_content" />
                   <TextView
                       android:id="@+id/tvGamePkg"
-                      android:textColor="#7D8A7D"
+                      android:textColor="#7E9086"
                       android:textSize="12sp"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content" />
@@ -440,7 +417,7 @@ jobs:
 
               <TextView
                   android:text="›"
-                  android:textColor="#FFD400"
+                  android:textColor="#00E0A4"
                   android:textSize="22sp"
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content" />
@@ -451,25 +428,38 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:orientation="vertical"
-              android:background="#070907"
+              android:background="#060A08"
               android:padding="20dp"
               android:layout_width="match_parent"
               android:layout_height="match_parent">
 
               <TextView
-                  android:id="@+id/tvTitle"
-                  android:text="Ruangan"
+                  android:text="Ruang Game"
                   android:textColor="#FFFFFF"
-                  android:textSize="26sp"
+                  android:textSize="24sp"
                   android:textStyle="bold"
+                  android:layout_gravity="center_horizontal"
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content" />
 
               <TextView
-                  android:text="Pilih mode untuk meluncurkan game"
-                  android:textColor="#7D8A7D"
+                  android:id="@+id/tvClockStatus"
+                  android:text="07:10  •  89%"
+                  android:textColor="#8EA096"
                   android:textSize="12sp"
+                  android:layout_gravity="center_horizontal"
                   android:layout_marginBottom="20dp"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content" />
+
+              <TextView
+                  android:id="@+id/tvTitle"
+                  android:text="Free Fire"
+                  android:textColor="#FFFFFF"
+                  android:textSize="18sp"
+                  android:textStyle="bold"
+                  android:layout_gravity="center_horizontal"
+                  android:layout_marginBottom="14dp"
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content" />
 
@@ -481,17 +471,49 @@ jobs:
                   android:layout_height="wrap_content">
 
                   <TextView
+                      android:text="Grafis"
+                      android:textColor="#00E0A4"
+                      android:textSize="16sp"
+                      android:textStyle="bold"
+                      android:layout_gravity="center_horizontal"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content" />
+
+                  <TextView
+                      android:text="Pemfilteran Tekstur"
+                      android:textColor="#FFFFFF"
+                      android:textSize="13sp"
+                      android:layout_marginTop="14dp"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content" />
+
+                  <SeekBar
+                      android:id="@+id/sbTexture"
+                      android:max="100"
+                      android:progress="35"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content" />
+
+                  <Switch
+                      android:id="@+id/swSharp"
+                      android:text="Piksel Tajam"
+                      android:textColor="#FFFFFF"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content" />
+
+                  <TextView
                       android:id="@+id/tvModeStatus"
                       android:text="MODE GAME  •  KOMPETITIF"
-                      android:textColor="#FFD400"
+                      android:textColor="#00E0A4"
                       android:textSize="12sp"
                       android:textStyle="bold"
+                      android:layout_marginTop="14dp"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content" />
 
                   <LinearLayout
                       android:orientation="horizontal"
-                      android:layout_marginTop="14dp"
+                      android:layout_marginTop="10dp"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content">
 
@@ -502,25 +524,25 @@ jobs:
                           android:background="@drawable/bg_card"
                           android:layout_width="0dp"
                           android:layout_weight="1"
-                          android:layout_height="64dp" />
+                          android:layout_height="56dp" />
 
                       <Button
                           android:id="@+id/btnModeCompetitive"
                           android:text="Kompetitif"
-                          android:textColor="#070907"
-                          android:background="@drawable/bg_btn_start"
+                          android:textColor="#060A08"
+                          android:background="@drawable/bg_btn_green"
                           android:layout_marginStart="10dp"
                           android:layout_width="0dp"
                           android:layout_weight="1"
-                          android:layout_height="64dp" />
+                          android:layout_height="56dp" />
                   </LinearLayout>
 
                   <Button
                       android:id="@+id/btnLaunchNow"
                       android:text="▶  LUNCURKAN"
-                      android:textColor="#070907"
+                      android:textColor="#060A08"
                       android:textStyle="bold"
-                      android:background="@drawable/bg_btn_start"
+                      android:background="@drawable/bg_btn_green"
                       android:layout_marginTop="18dp"
                       android:layout_width="match_parent"
                       android:layout_height="56dp" />
@@ -529,7 +551,110 @@ jobs:
               <Button
                   android:id="@+id/btnBack"
                   android:text="Kembali"
-                  android:textColor="#FFD400"
+                  android:textColor="#00E0A4"
+                  android:background="@drawable/bg_card"
+                  android:layout_marginTop="18dp"
+                  android:layout_width="match_parent"
+                  android:layout_height="48dp" />
+          </LinearLayout>
+          EOF
+
+          cat > app/src/main/res/layout/activity_activation.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:orientation="vertical"
+              android:background="#060A08"
+              android:padding="20dp"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent">
+
+              <TextView
+                  android:text="Aktivasi"
+                  android:textColor="#FFFFFF"
+                  android:textSize="24sp"
+                  android:textStyle="bold"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content" />
+
+              <TextView
+                  android:text="Mulai via Wireless Debugging / Shizuku / Root"
+                  android:textColor="#8EA096"
+                  android:textSize="12sp"
+                  android:layout_marginBottom="20dp"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content" />
+
+              <LinearLayout
+                  android:orientation="vertical"
+                  android:background="@drawable/bg_card"
+                  android:padding="18dp"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content">
+
+                  <TextView
+                      android:text="Mulai via Shizuku"
+                      android:textColor="#FFFFFF"
+                      android:textSize="15sp"
+                      android:textStyle="bold"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content" />
+
+                  <TextView
+                      android:text="Aktivasi system aplikasi lewat Shizuku"
+                      android:textColor="#8EA096"
+                      android:textSize="12sp"
+                      android:layout_marginTop="4dp"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content" />
+
+                  <Button
+                      android:id="@+id/btnActivateShizuku"
+                      android:text="▶  Mulai"
+                      android:textColor="#060A08"
+                      android:background="@drawable/bg_btn_green"
+                      android:layout_marginTop="14dp"
+                      android:layout_width="match_parent"
+                      android:layout_height="50dp" />
+              </LinearLayout>
+
+              <LinearLayout
+                  android:orientation="vertical"
+                  android:background="@drawable/bg_card"
+                  android:padding="18dp"
+                  android:layout_marginTop="14dp"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content">
+
+                  <TextView
+                      android:text="Mulai via Root"
+                      android:textColor="#FFFFFF"
+                      android:textSize="15sp"
+                      android:textStyle="bold"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content" />
+
+                  <TextView
+                      android:text="Jika perangkat sudah root (Magisk/KernelSU/APatch)"
+                      android:textColor="#8EA096"
+                      android:textSize="12sp"
+                      android:layout_marginTop="4dp"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content" />
+
+                  <Button
+                      android:id="@+id/btnActivateRoot"
+                      android:text="▶  Mulai"
+                      android:textColor="#00E0A4"
+                      android:background="@drawable/bg_pill"
+                      android:layout_marginTop="14dp"
+                      android:layout_width="match_parent"
+                      android:layout_height="50dp" />
+              </LinearLayout>
+
+              <Button
+                  android:id="@+id/btnBackActivation"
+                  android:text="Kembali"
+                  android:textColor="#00E0A4"
                   android:background="@drawable/bg_card"
                   android:layout_marginTop="18dp"
                   android:layout_width="match_parent"
@@ -718,8 +843,8 @@ jobs:
               fun attach(wm: WindowManager) {
                   if (view != null) return
                   val tv = TextView(ctx).apply {
-                      setTextColor(Color.parseColor("#FFD400"))
-                      setBackgroundColor(Color.parseColor("#CC070907"))
+                      setTextColor(Color.parseColor("#00E0A4"))
+                      setBackgroundColor(Color.parseColor("#CC060A08"))
                       setPadding(16, 8, 16, 8); text = "FPS --"
                   }
                   val lp = WindowManager.LayoutParams(
@@ -809,14 +934,14 @@ jobs:
               override fun onDraw(c: Canvas) {
                   val w = width.toFloat(); val h = height.toFloat()
                   val g = LinearGradient(0f, 0f, 0f, h,
-                      Color.parseColor("#FFD400"), Color.parseColor("#070907"),
+                      Color.parseColor("#00E0A4"), Color.parseColor("#060A08"),
                       Shader.TileMode.CLAMP)
                   paint.shader = g; c.drawRect(0f, 0f, w, h, paint)
                   val y = h - (h * progress * 1.1f); val cx = w / 2f
-                  paint.shader = null; paint.color = Color.parseColor("#070907")
+                  paint.shader = null; paint.color = Color.parseColor("#060A08")
                   c.drawRoundRect(cx - 40, y - 120, cx + 40, y, 30f, 30f, paint)
                   c.drawCircle(cx, y - 130, 30f, paint)
-                  paint.color = Color.parseColor("#FFD400")
+                  paint.color = Color.parseColor("#00E0A4")
                   c.drawRoundRect(cx - 15, y, cx + 15, y + 70 * progress, 8f, 8f, paint)
                   paint.color = Color.WHITE; c.drawCircle(cx, y - 60, 12f, paint)
               }
@@ -855,59 +980,63 @@ jobs:
           }
           EOF
 
+          cat > app/src/main/java/com/bananax/tools/ActivationActivity.kt <<'EOF'
+          package com.bananax.tools
+          import android.os.Bundle
+          import android.widget.Button
+          import android.widget.Toast
+          import androidx.appcompat.app.AppCompatActivity
+          class ActivationActivity : AppCompatActivity() {
+              override fun onCreate(s: Bundle?) {
+                  super.onCreate(s)
+                  setContentView(R.layout.activity_activation)
+                  findViewById<Button>(R.id.btnActivateShizuku).setOnClickListener {
+                      ShellRunner.request(this)
+                      Toast.makeText(this, "Shizuku request terkirim", Toast.LENGTH_SHORT).show()
+                  }
+                  findViewById<Button>(R.id.btnActivateRoot).setOnClickListener {
+                      val out = ShellRunner.run("id")
+                      Toast.makeText(this, "Root/Shell: $out", Toast.LENGTH_SHORT).show()
+                  }
+                  findViewById<Button>(R.id.btnBackActivation).setOnClickListener { finish() }
+              }
+          }
+          EOF
+
           cat > app/src/main/java/com/bananax/tools/MainActivity.kt <<'EOF'
           package com.bananax.tools
           import android.content.Intent
           import android.net.Uri
           import android.os.Bundle
-          import android.os.Handler
-          import android.os.Looper
           import android.provider.Settings
           import android.widget.Button
-          import android.widget.TextView
           import android.widget.Toast
           import androidx.appcompat.app.AppCompatActivity
           import androidx.recyclerview.widget.LinearLayoutManager
           import androidx.recyclerview.widget.RecyclerView
           import org.json.JSONArray
           import org.json.JSONObject
-          import java.text.SimpleDateFormat
-          import java.util.Date
-          import java.util.Locale
 
           class MainActivity : AppCompatActivity() {
               private val games = mutableListOf<Game>()
               private lateinit var adapter: GameAdapter
               private val REQ_PICK = 2001
-              private val handler = Handler(Looper.getMainLooper())
-              private val clockRunnable = object : Runnable {
-                  override fun run() {
-                      findViewById<TextView>(R.id.tvClock).text =
-                          SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-                      handler.postDelayed(this, 15000)
-                  }
-              }
 
               override fun onCreate(s: Bundle?) {
                   super.onCreate(s)
                   setContentView(R.layout.activity_main)
 
                   val rv = findViewById<RecyclerView>(R.id.rvGames)
-                  adapter = GameAdapter(games) { g -> showModeDialog(g) }
+                  adapter = GameAdapter(games) { g -> openRoom(g) }
                   rv.layoutManager = LinearLayoutManager(this)
                   rv.adapter = adapter
                   loadGames()
 
-                  findViewById<Button>(R.id.btnAddGame).setOnClickListener {
-                      if (!Settings.canDrawOverlays(this)) {
-                          startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                              Uri.parse("package:$packageName")))
-                      }
-                      val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                      startActivityForResult(i, REQ_PICK)
+                  findViewById<Button>(R.id.btnActivation).setOnClickListener {
+                      startActivity(Intent(this, ActivationActivity::class.java))
                   }
 
-                  findViewById<Button>(R.id.btnOpenSidebar).setOnClickListener {
+                  findViewById<Button>(R.id.btnSidebar).setOnClickListener {
                       if (!Settings.canDrawOverlays(this)) {
                           Toast.makeText(this, "Izinkan overlay dulu", Toast.LENGTH_SHORT).show()
                           startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -918,21 +1047,14 @@ jobs:
                       startForegroundService(Intent(this, OverlayService::class.java))
                       Toast.makeText(this, "BananaX aktif", Toast.LENGTH_SHORT).show()
                   }
+
+                  findViewById<Button>(R.id.btnAddGame).setOnClickListener {
+                      val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                      startActivityForResult(i, REQ_PICK)
+                  }
               }
 
-              override fun onResume() {
-                  super.onResume()
-                  handler.post(clockRunnable)
-                  findViewById<TextView>(R.id.tvStatusTop).text =
-                      if (ShellRunner.isReady()) "Shizuku Aktif" else "Siap"
-              }
-
-              override fun onPause() {
-                  super.onPause()
-                  handler.removeCallbacks(clockRunnable)
-              }
-
-              private fun showModeDialog(g: Game) {
+              private fun openRoom(g: Game) {
                   val i = Intent(this, GameSpaceActivity::class.java)
                   i.putExtra("game_name", g.name)
                   i.putExtra("game_pkg", g.pkg)
@@ -977,6 +1099,8 @@ jobs:
           import android.os.Bundle
           import android.widget.Button
           import android.widget.FrameLayout
+          import android.widget.SeekBar
+          import android.widget.Switch
           import android.widget.TextView
           import androidx.appcompat.app.AppCompatActivity
 
@@ -992,6 +1116,8 @@ jobs:
                   val status = findViewById<TextView>(R.id.tvModeStatus)
                   val btnNormal = findViewById<Button>(R.id.btnModeNormal)
                   val btnComp = findViewById<Button>(R.id.btnModeCompetitive)
+                  val swSharp = findViewById<Switch>(R.id.swSharp)
+                  val sbTexture = findViewById<SeekBar>(R.id.sbTexture)
 
                   fun refresh() {
                       status.text = if (competitive) "MODE GAME  •  KOMPETITIF"
@@ -1000,6 +1126,17 @@ jobs:
                   btnNormal.setOnClickListener { competitive = false; refresh() }
                   btnComp.setOnClickListener { competitive = true; refresh() }
                   refresh()
+
+                  swSharp.setOnCheckedChangeListener { _, checked ->
+                      ShellRunner.run("settings put secure bananax_sharp ${if (checked) 1 else 0}")
+                  }
+                  sbTexture.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                      override fun onProgressChanged(s: SeekBar?, p: Int, u: Boolean) {
+                          ShellRunner.run("settings put secure bananax_texture $p")
+                      }
+                      override fun onStartTrackingTouch(s: SeekBar?) {}
+                      override fun onStopTrackingTouch(s: SeekBar?) {}
+                  })
 
                   findViewById<Button>(R.id.btnBack).setOnClickListener { finish() }
                   findViewById<Button>(R.id.btnLaunchNow).setOnClickListener {
@@ -1074,14 +1211,14 @@ jobs:
               init {
                   handle.apply {
                       text = "🍌"; textSize = 18f
-                      setTextColor(Color.parseColor("#070907"))
-                      setBackgroundColor(Color.parseColor("#FFD400"))
+                      setTextColor(Color.parseColor("#060A08"))
+                      setBackgroundColor(Color.parseColor("#00E0A4"))
                       setPadding(22, 22, 22, 22)
                       setOnClickListener { toggle() }
                   }
                   panel.apply {
                       orientation = LinearLayout.VERTICAL
-                      setBackgroundColor(Color.parseColor("#111511"))
+                      setBackgroundColor(Color.parseColor("#0B110E"))
                       setPadding(24, 20, 24, 20)
                       visibility = View.GONE
                   }
@@ -1095,7 +1232,7 @@ jobs:
 
               private fun pushSensi() = cb.onSensi(sx, sy, sa, sarea, sOn)
               private fun crossColor(): Int = when (ccolor) {
-                  0 -> Color.parseColor("#FFD400")
+                  0 -> Color.parseColor("#00E0A4")
                   1 -> Color.BLACK
                   else -> Color.WHITE
               }
@@ -1124,7 +1261,7 @@ jobs:
                   })
                   panel.addView(slider("Ukuran", 1..10, csize) { csize = it; pushCross() })
                   panel.addView(slider("Opacity", 10..100, cop) { cop = it; pushCross() })
-                  panel.addView(segmented("Warna", listOf("Kuning", "Hitam", "Putih"), ccolor) {
+                  panel.addView(segmented("Warna", listOf("Hijau", "Hitam", "Putih"), ccolor) {
                       ccolor = it; pushCross()
                   })
 
@@ -1158,14 +1295,14 @@ jobs:
               }
 
               private fun title(t: String) = TextView(ctx).apply {
-                  text = t; setTextColor(Color.parseColor("#FFD400"))
+                  text = t; setTextColor(Color.parseColor("#00E0A4"))
                   textSize = 12f; setPadding(0, 18, 0, 6)
               }
 
               private fun button(t: String, f: () -> Unit) = Button(ctx).apply {
                   text = t
-                  setBackgroundColor(Color.parseColor("#1A241A"))
-                  setTextColor(Color.parseColor("#FFD400"))
+                  setBackgroundColor(Color.parseColor("#14231D"))
+                  setTextColor(Color.parseColor("#00E0A4"))
                   setOnClickListener { f() }
               }
 
@@ -1198,11 +1335,11 @@ jobs:
                           row.addView(Button(ctx).apply {
                               text = o
                               setBackgroundColor(
-                                  if (i == init) Color.parseColor("#FFD400")
-                                  else Color.parseColor("#1A241A"))
+                                  if (i == init) Color.parseColor("#00E0A4")
+                                  else Color.parseColor("#14231D"))
                               setTextColor(
-                                  if (i == init) Color.parseColor("#070907")
-                                  else Color.parseColor("#FFD400"))
+                                  if (i == init) Color.parseColor("#060A08")
+                                  else Color.parseColor("#00E0A4"))
                               setOnClickListener { f(i) }
                           })
                       }
