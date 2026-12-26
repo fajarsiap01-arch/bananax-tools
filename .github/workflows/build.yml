@@ -30,8 +30,6 @@ jobs:
           unzip -q commandlinetools-linux-11076708_latest.zip
           mv cmdline-tools latest
           export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
-          which sdkmanager
-          sdkmanager --version
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
@@ -174,18 +172,41 @@ jobs:
           cat > app/src/main/res/values/themes.xml <<'EOF'
           <resources>
               <style name="Theme.BananaX" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-                  <item name="android:statusBarColor">#0A0A0A</item>
-                  <item name="android:navigationBarColor">#0A0A0A</item>
-                  <item name="android:windowBackground">#0A0A0A</item>
+                  <item name="android:statusBarColor">#070907</item>
+                  <item name="android:navigationBarColor">#070907</item>
+                  <item name="android:windowBackground">#070907</item>
               </style>
           </resources>
           EOF
 
           cat > app/src/main/res/drawable/bg_card.xml <<'EOF'
           <shape xmlns:android="http://schemas.android.com/apk/res/android">
-              <solid android:color="#1A1A1A" />
+              <solid android:color="#111511" />
+              <stroke android:width="1dp" android:color="#1F2A1F" />
+              <corners android:radius="18dp" />
+          </shape>
+          EOF
+
+          cat > app/src/main/res/drawable/bg_panel.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#101410" />
+              <stroke android:width="1dp" android:color="#263326" />
+              <corners android:radius="24dp" />
+          </shape>
+          EOF
+
+          cat > app/src/main/res/drawable/bg_pill.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#18221A" />
               <stroke android:width="1dp" android:color="#FFD400" />
-              <corners android:radius="16dp" />
+              <corners android:radius="28dp" />
+          </shape>
+          EOF
+
+          cat > app/src/main/res/drawable/bg_btn_start.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <gradient android:startColor="#FFD400" android:endColor="#C99E00" android:angle="0"/>
+              <corners android:radius="28dp" />
           </shape>
           EOF
 
@@ -200,97 +221,320 @@ jobs:
 
           cat > app/src/main/res/layout/activity_main.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
-          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent" android:layout_height="match_parent"
-              android:background="#0A0A0A">
-              <LinearLayout
-                  android:orientation="vertical" android:padding="20dp"
-                  android:layout_width="match_parent" android:layout_height="wrap_content">
-                  <TextView android:text="BananaX" android:textColor="#FFD400"
-                      android:textSize="32sp" android:textStyle="bold"
-                      android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                  <TextView android:text="Game Space and Sensitivity Suite"
-                      android:textColor="#8A8A8A" android:textSize="13sp"
-                      android:layout_marginBottom="24dp"
-                      android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                  <EditText android:id="@+id/etKey" android:hint="Masukkan Key"
-                      android:textColorHint="#666" android:textColor="#FFF"
-                      android:inputType="textPassword" android:background="@drawable/bg_card"
-                      android:padding="14dp"
-                      android:layout_width="match_parent" android:layout_height="wrap_content" />
-                  <Button android:id="@+id/btnUnlock" android:text="Unlock"
-                      android:backgroundTint="#FFD400" android:textColor="#0A0A0A"
-                      android:layout_marginTop="12dp"
-                      android:layout_width="match_parent" android:layout_height="wrap_content" />
-                  <Button android:id="@+id/btnShizuku" android:text="Request Shizuku"
-                      android:backgroundTint="#1A1A1A" android:textColor="#FFD400"
-                      android:layout_marginTop="12dp"
-                      android:layout_width="match_parent" android:layout_height="wrap_content" />
-                  <Button android:id="@+id/btnOverlay" android:text="Izinkan Overlay"
-                      android:backgroundTint="#1A1A1A" android:textColor="#FFD400"
-                      android:layout_marginTop="12dp"
-                      android:layout_width="match_parent" android:layout_height="wrap_content" />
-                  <Button android:id="@+id/btnStart" android:text="Aktifkan BananaX"
-                      android:backgroundTint="#FFD400" android:textColor="#0A0A0A"
-                      android:layout_marginTop="24dp"
-                      android:layout_width="match_parent" android:layout_height="wrap_content" />
-                  <Button android:id="@+id/btnGameSpace" android:text="Game Space"
-                      android:backgroundTint="#1A1A1A" android:textColor="#FFD400"
-                      android:layout_marginTop="12dp"
-                      android:layout_width="match_parent" android:layout_height="wrap_content" />
-                  <TextView android:text="Credit : Made by jarot" android:textColor="#FFD400"
-                      android:textSize="12sp" android:layout_marginTop="32dp"
-                      android:layout_width="wrap_content" android:layout_height="wrap_content" />
-              </LinearLayout>
-          </ScrollView>
-          EOF
-
-          cat > app/src/main/res/layout/activity_game_space.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:orientation="vertical" android:background="#0A0A0A"
-              android:layout_width="match_parent" android:layout_height="match_parent">
-              <TextView android:text="Game Space" android:textColor="#FFD400"
-                  android:textSize="24sp" android:textStyle="bold" android:padding="20dp"
-                  android:layout_width="wrap_content" android:layout_height="wrap_content" />
+              android:orientation="vertical"
+              android:background="#070907"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent">
+
+              <LinearLayout
+                  android:orientation="horizontal"
+                  android:padding="20dp"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content">
+
+                  <LinearLayout
+                      android:orientation="vertical"
+                      android:layout_width="0dp"
+                      android:layout_weight="1"
+                      android:layout_height="wrap_content">
+                      <TextView
+                          android:text="Ruangan"
+                          android:textColor="#FFFFFF"
+                          android:textSize="26sp"
+                          android:textStyle="bold"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content" />
+                      <TextView
+                          android:text="BananaX System"
+                          android:textColor="#7D8A7D"
+                          android:textSize="12sp"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content" />
+                  </LinearLayout>
+
+                  <TextView
+                      android:id="@+id/tvStatusTop"
+                      android:text="Aktif"
+                      android:textColor="#FFD400"
+                      android:background="@drawable/bg_pill"
+                      android:paddingHorizontal="16dp"
+                      android:paddingVertical="8dp"
+                      android:textSize="12sp"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content" />
+              </LinearLayout>
+
+              <LinearLayout
+                  android:orientation="vertical"
+                  android:background="@drawable/bg_panel"
+                  android:padding="18dp"
+                  android:layout_marginHorizontal="16dp"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content">
+
+                  <TextView
+                      android:id="@+id/tvClock"
+                      android:text="07:10"
+                      android:textColor="#FFFFFF"
+                      android:textSize="18sp"
+                      android:textStyle="bold"
+                      android:layout_gravity="center_horizontal"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content" />
+
+                  <LinearLayout
+                      android:orientation="horizontal"
+                      android:layout_marginTop="12dp"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content">
+
+                      <LinearLayout
+                          android:orientation="vertical"
+                          android:gravity="center"
+                          android:layout_width="0dp"
+                          android:layout_weight="1"
+                          android:layout_height="wrap_content">
+                          <TextView android:id="@+id/tvRam"
+                              android:text="48%"
+                              android:textColor="#FFD400"
+                              android:textSize="22sp"
+                              android:textStyle="bold"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content" />
+                          <TextView android:text="RAM"
+                              android:textColor="#7D8A7D"
+                              android:textSize="10sp"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content" />
+                      </LinearLayout>
+
+                      <LinearLayout
+                          android:orientation="vertical"
+                          android:gravity="center"
+                          android:layout_width="0dp"
+                          android:layout_weight="1"
+                          android:layout_height="wrap_content">
+                          <TextView android:id="@+id/tvFpsMain"
+                              android:text="60"
+                              android:textColor="#FFFFFF"
+                              android:textSize="26sp"
+                              android:textStyle="bold"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content" />
+                          <TextView android:text="FPS"
+                              android:textColor="#7D8A7D"
+                              android:textSize="10sp"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content" />
+                      </LinearLayout>
+
+                      <LinearLayout
+                          android:orientation="vertical"
+                          android:gravity="center"
+                          android:layout_width="0dp"
+                          android:layout_weight="1"
+                          android:layout_height="wrap_content">
+                          <TextView android:id="@+id/tvCpu"
+                              android:text="39%"
+                              android:textColor="#FFD400"
+                              android:textSize="22sp"
+                              android:textStyle="bold"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content" />
+                          <TextView android:text="CPU"
+                              android:textColor="#7D8A7D"
+                              android:textSize="10sp"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content" />
+                      </LinearLayout>
+                  </LinearLayout>
+              </LinearLayout>
+
+              <LinearLayout
+                  android:orientation="horizontal"
+                  android:paddingHorizontal="16dp"
+                  android:paddingTop="20dp"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content">
+
+                  <TextView
+                      android:text="APLIKASI"
+                      android:textColor="#7D8A7D"
+                      android:textSize="12sp"
+                      android:layout_weight="1"
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content" />
+
+                  <Button
+                      android:id="@+id/btnAddGame"
+                      android:text="+ Tambah"
+                      android:textColor="#FFD400"
+                      android:textSize="12sp"
+                      android:background="@drawable/bg_pill"
+                      android:paddingHorizontal="14dp"
+                      android:layout_width="wrap_content"
+                      android:layout_height="40dp" />
+              </LinearLayout>
+
               <androidx.recyclerview.widget.RecyclerView
                   android:id="@+id/rvGames"
-                  android:layout_width="match_parent" android:layout_height="0dp"
+                  android:layout_marginTop="8dp"
+                  android:paddingHorizontal="16dp"
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
                   android:layout_weight="1" />
-              <Button android:id="@+id/btnAddGame" android:text="+ Tambah Game"
-                  android:backgroundTint="#FFD400" android:textColor="#0A0A0A"
-                  android:layout_margin="20dp"
-                  android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+              <Button
+                  android:id="@+id/btnOpenSidebar"
+                  android:text="AKTIFKAN BANANAX"
+                  android:textColor="#070907"
+                  android:textStyle="bold"
+                  android:textSize="15sp"
+                  android:background="@drawable/bg_btn_start"
+                  android:layout_marginHorizontal="16dp"
+                  android:layout_marginBottom="14dp"
+                  android:layout_width="match_parent"
+                  android:layout_height="54dp" />
           </LinearLayout>
           EOF
 
           cat > app/src/main/res/layout/item_game.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:orientation="vertical" android:background="@drawable/bg_card"
-              android:padding="16dp" android:layout_margin="8dp"
-              android:layout_width="match_parent" android:layout_height="wrap_content">
-              <TextView android:id="@+id/tvGameName" android:textColor="#FFD400"
-                  android:textSize="16sp" android:textStyle="bold"
-                  android:layout_width="wrap_content" android:layout_height="wrap_content" />
-              <TextView android:id="@+id/tvGamePkg" android:textColor="#8A8A8A"
-                  android:textSize="12sp"
-                  android:layout_width="wrap_content" android:layout_height="wrap_content" />
+              android:orientation="horizontal"
+              android:gravity="center_vertical"
+              android:background="@drawable/bg_card"
+              android:padding="16dp"
+              android:layout_marginBottom="10dp"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content">
+
+              <ImageView
+                  android:id="@+id/ivGameIcon"
+                  android:layout_width="52dp"
+                  android:layout_height="52dp"
+                  android:background="#1A241A" />
+
+              <LinearLayout
+                  android:orientation="vertical"
+                  android:layout_marginStart="14dp"
+                  android:layout_width="0dp"
+                  android:layout_weight="1"
+                  android:layout_height="wrap_content">
+
+                  <TextView
+                      android:id="@+id/tvGameName"
+                      android:textColor="#FFFFFF"
+                      android:textSize="16sp"
+                      android:textStyle="bold"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content" />
+                  <TextView
+                      android:id="@+id/tvGamePkg"
+                      android:textColor="#7D8A7D"
+                      android:textSize="12sp"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content" />
+              </LinearLayout>
+
+              <TextView
+                  android:text="›"
+                  android:textColor="#FFD400"
+                  android:textSize="22sp"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content" />
           </LinearLayout>
           EOF
 
-          cat > app/src/main/java/com/bananax/tools/KeyGate.kt <<'EOF'
-          package com.bananax.tools
-          import android.content.Context
-          import java.security.MessageDigest
-          object KeyGate {
-              private val K = intArrayOf(0x50, 0x72, 0x61, 0x62, 0x6F, 0x77, 0x6F)
-              fun expected(): String = buildString { for (i in K.indices) append(K[i].toChar()) }
-              fun verify(input: String, ctx: Context): Boolean =
-                  sha256(input).contentEquals(sha256(expected()))
-              private fun sha256(s: String): ByteArray =
-                  MessageDigest.getInstance("SHA-256").digest(s.toByteArray())
-          }
+          cat > app/src/main/res/layout/activity_game_space.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:orientation="vertical"
+              android:background="#070907"
+              android:padding="20dp"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent">
+
+              <TextView
+                  android:id="@+id/tvTitle"
+                  android:text="Ruangan"
+                  android:textColor="#FFFFFF"
+                  android:textSize="26sp"
+                  android:textStyle="bold"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content" />
+
+              <TextView
+                  android:text="Pilih mode untuk meluncurkan game"
+                  android:textColor="#7D8A7D"
+                  android:textSize="12sp"
+                  android:layout_marginBottom="20dp"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content" />
+
+              <LinearLayout
+                  android:orientation="vertical"
+                  android:background="@drawable/bg_panel"
+                  android:padding="18dp"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content">
+
+                  <TextView
+                      android:id="@+id/tvModeStatus"
+                      android:text="MODE GAME  •  KOMPETITIF"
+                      android:textColor="#FFD400"
+                      android:textSize="12sp"
+                      android:textStyle="bold"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content" />
+
+                  <LinearLayout
+                      android:orientation="horizontal"
+                      android:layout_marginTop="14dp"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content">
+
+                      <Button
+                          android:id="@+id/btnModeNormal"
+                          android:text="Normal"
+                          android:textColor="#FFFFFF"
+                          android:background="@drawable/bg_card"
+                          android:layout_width="0dp"
+                          android:layout_weight="1"
+                          android:layout_height="64dp" />
+
+                      <Button
+                          android:id="@+id/btnModeCompetitive"
+                          android:text="Kompetitif"
+                          android:textColor="#070907"
+                          android:background="@drawable/bg_btn_start"
+                          android:layout_marginStart="10dp"
+                          android:layout_width="0dp"
+                          android:layout_weight="1"
+                          android:layout_height="64dp" />
+                  </LinearLayout>
+
+                  <Button
+                      android:id="@+id/btnLaunchNow"
+                      android:text="▶  LUNCURKAN"
+                      android:textColor="#070907"
+                      android:textStyle="bold"
+                      android:background="@drawable/bg_btn_start"
+                      android:layout_marginTop="18dp"
+                      android:layout_width="match_parent"
+                      android:layout_height="56dp" />
+              </LinearLayout>
+
+              <Button
+                  android:id="@+id/btnBack"
+                  android:text="Kembali"
+                  android:textColor="#FFD400"
+                  android:background="@drawable/bg_card"
+                  android:layout_marginTop="18dp"
+                  android:layout_width="match_parent"
+                  android:layout_height="48dp" />
+          </LinearLayout>
           EOF
 
           cat > app/src/main/java/com/bananax/tools/ShellRunner.kt <<'EOF'
@@ -475,8 +719,8 @@ jobs:
                   if (view != null) return
                   val tv = TextView(ctx).apply {
                       setTextColor(Color.parseColor("#FFD400"))
-                      setBackgroundColor(Color.parseColor("#99000000"))
-                      setPadding(12, 6, 12, 6); text = "FPS --"
+                      setBackgroundColor(Color.parseColor("#CC070907"))
+                      setPadding(16, 8, 16, 8); text = "FPS --"
                   }
                   val lp = WindowManager.LayoutParams(
                       WindowManager.LayoutParams.WRAP_CONTENT,
@@ -485,7 +729,7 @@ jobs:
                       WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                           WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
                       PixelFormat.TRANSLUCENT).apply {
-                      gravity = Gravity.TOP or Gravity.START; x = 20; y = 80
+                      gravity = Gravity.TOP or Gravity.START; x = 24; y = 80
                   }
                   wm.addView(tv, lp); view = tv; running = true
                   Choreographer.getInstance().postFrameCallback(object : Choreographer.FrameCallback {
@@ -557,7 +801,7 @@ jobs:
               private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
               init {
                   ValueAnimator.ofFloat(0f, 1f).apply {
-                      duration = 1800; interpolator = LinearInterpolator()
+                      duration = 1600; interpolator = LinearInterpolator()
                       addUpdateListener { progress = it.animatedValue as Float; invalidate() }
                       start()
                   }
@@ -565,11 +809,11 @@ jobs:
               override fun onDraw(c: Canvas) {
                   val w = width.toFloat(); val h = height.toFloat()
                   val g = LinearGradient(0f, 0f, 0f, h,
-                      Color.parseColor("#FFD400"), Color.parseColor("#0A0A0A"),
+                      Color.parseColor("#FFD400"), Color.parseColor("#070907"),
                       Shader.TileMode.CLAMP)
                   paint.shader = g; c.drawRect(0f, 0f, w, h, paint)
                   val y = h - (h * progress * 1.1f); val cx = w / 2f
-                  paint.shader = null; paint.color = Color.parseColor("#0A0A0A")
+                  paint.shader = null; paint.color = Color.parseColor("#070907")
                   c.drawRoundRect(cx - 40, y - 120, cx + 40, y, 30f, 30f, paint)
                   c.drawCircle(cx, y - 130, 30f, paint)
                   paint.color = Color.parseColor("#FFD400")
@@ -589,11 +833,13 @@ jobs:
           import android.view.LayoutInflater
           import android.view.View
           import android.view.ViewGroup
+          import android.widget.ImageView
           import android.widget.TextView
           import androidx.recyclerview.widget.RecyclerView
           class GameAdapter(private val data: List<Game>, private val onClick: (Game) -> Unit) :
               RecyclerView.Adapter<GameAdapter.VH>() {
               class VH(v: View) : RecyclerView.ViewHolder(v) {
+                  val icon: ImageView = v.findViewById(R.id.ivGameIcon)
                   val name: TextView = v.findViewById(R.id.tvGameName)
                   val pkg: TextView = v.findViewById(R.id.tvGamePkg)
               }
@@ -614,44 +860,112 @@ jobs:
           import android.content.Intent
           import android.net.Uri
           import android.os.Bundle
+          import android.os.Handler
+          import android.os.Looper
           import android.provider.Settings
-          import android.widget.*
+          import android.widget.Button
+          import android.widget.TextView
+          import android.widget.Toast
           import androidx.appcompat.app.AppCompatActivity
+          import androidx.recyclerview.widget.LinearLayoutManager
+          import androidx.recyclerview.widget.RecyclerView
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.text.SimpleDateFormat
+          import java.util.Date
+          import java.util.Locale
+
           class MainActivity : AppCompatActivity() {
+              private val games = mutableListOf<Game>()
+              private lateinit var adapter: GameAdapter
+              private val REQ_PICK = 2001
+              private val handler = Handler(Looper.getMainLooper())
+              private val clockRunnable = object : Runnable {
+                  override fun run() {
+                      findViewById<TextView>(R.id.tvClock).text =
+                          SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+                      handler.postDelayed(this, 15000)
+                  }
+              }
+
               override fun onCreate(s: Bundle?) {
                   super.onCreate(s)
                   setContentView(R.layout.activity_main)
-                  val keyEt = findViewById<EditText>(R.id.etKey)
-                  findViewById<Button>(R.id.btnShizuku).setOnClickListener {
-                      ShellRunner.request(this)
-                      Toast.makeText(this, "Shizuku requested", Toast.LENGTH_SHORT).show()
-                  }
-                  findViewById<Button>(R.id.btnOverlay).setOnClickListener {
+
+                  val rv = findViewById<RecyclerView>(R.id.rvGames)
+                  adapter = GameAdapter(games) { g -> showModeDialog(g) }
+                  rv.layoutManager = LinearLayoutManager(this)
+                  rv.adapter = adapter
+                  loadGames()
+
+                  findViewById<Button>(R.id.btnAddGame).setOnClickListener {
                       if (!Settings.canDrawOverlays(this)) {
                           startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                               Uri.parse("package:$packageName")))
                       }
+                      val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                      startActivityForResult(i, REQ_PICK)
                   }
-                  findViewById<Button>(R.id.btnUnlock).setOnClickListener {
-                      if (KeyGate.verify(keyEt.text.toString().trim(), this)) {
-                          getSharedPreferences("bx", MODE_PRIVATE).edit()
-                              .putBoolean("unlocked", true).apply()
-                          Toast.makeText(this, "Unlocked", Toast.LENGTH_SHORT).show()
-                      } else {
-                          Toast.makeText(this, "Key salah", Toast.LENGTH_SHORT).show()
-                      }
-                  }
-                  findViewById<Button>(R.id.btnStart).setOnClickListener {
-                      if (!getSharedPreferences("bx", MODE_PRIVATE)
-                              .getBoolean("unlocked", false)) {
-                          Toast.makeText(this, "Unlock dulu", Toast.LENGTH_SHORT).show()
+
+                  findViewById<Button>(R.id.btnOpenSidebar).setOnClickListener {
+                      if (!Settings.canDrawOverlays(this)) {
+                          Toast.makeText(this, "Izinkan overlay dulu", Toast.LENGTH_SHORT).show()
+                          startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                              Uri.parse("package:$packageName")))
                           return@setOnClickListener
                       }
+                      ShellRunner.request(this)
                       startForegroundService(Intent(this, OverlayService::class.java))
                       Toast.makeText(this, "BananaX aktif", Toast.LENGTH_SHORT).show()
                   }
-                  findViewById<Button>(R.id.btnGameSpace).setOnClickListener {
-                      startActivity(Intent(this, GameSpaceActivity::class.java))
+              }
+
+              override fun onResume() {
+                  super.onResume()
+                  handler.post(clockRunnable)
+                  findViewById<TextView>(R.id.tvStatusTop).text =
+                      if (ShellRunner.isReady()) "Shizuku Aktif" else "Siap"
+              }
+
+              override fun onPause() {
+                  super.onPause()
+                  handler.removeCallbacks(clockRunnable)
+              }
+
+              private fun showModeDialog(g: Game) {
+                  val i = Intent(this, GameSpaceActivity::class.java)
+                  i.putExtra("game_name", g.name)
+                  i.putExtra("game_pkg", g.pkg)
+                  startActivity(i)
+              }
+
+              override fun onActivityResult(req: Int, res: Int, data: Intent?) {
+                  super.onActivityResult(req, res, data)
+                  if (req == REQ_PICK && data != null) {
+                      val pkg = data.`package` ?: data.component?.packageName ?: return
+                      val app = packageManager.getApplicationLabel(
+                          packageManager.getApplicationInfo(pkg, 0)).toString()
+                      if (games.none { it.pkg == pkg }) {
+                          games.add(Game(app, pkg))
+                          adapter.notifyItemInserted(games.size - 1)
+                          saveGames()
+                      }
+                  }
+              }
+
+              private fun saveGames() {
+                  val arr = JSONArray()
+                  games.forEach { arr.put(JSONObject().put("n", it.name).put("p", it.pkg)) }
+                  getSharedPreferences("bx_games", MODE_PRIVATE).edit()
+                      .putString("g", arr.toString()).apply()
+              }
+
+              private fun loadGames() {
+                  val arr = JSONArray(getSharedPreferences("bx_games", MODE_PRIVATE)
+                      .getString("g", "[]")!!)
+                  for (i in 0 until arr.length()) {
+                      val o = arr.getJSONObject(i)
+                      games.add(Game(o.getString("n"), o.getString("p")))
                   }
               }
           }
@@ -659,90 +973,66 @@ jobs:
 
           cat > app/src/main/java/com/bananax/tools/GameSpaceActivity.kt <<'EOF'
           package com.bananax.tools
-          import android.app.AlertDialog
           import android.content.Intent
           import android.os.Bundle
           import android.widget.Button
           import android.widget.FrameLayout
+          import android.widget.TextView
           import androidx.appcompat.app.AppCompatActivity
-          import androidx.recyclerview.widget.LinearLayoutManager
-          import androidx.recyclerview.widget.RecyclerView
-          import org.json.JSONArray
-          import org.json.JSONObject
+
           class GameSpaceActivity : AppCompatActivity() {
-              private val games = mutableListOf<Game>()
-              private lateinit var adapter: GameAdapter
-              private val REQ_PICK = 2001
+              private var competitive = true
+
               override fun onCreate(s: Bundle?) {
                   super.onCreate(s)
                   setContentView(R.layout.activity_game_space)
-                  val rv = findViewById<RecyclerView>(R.id.rvGames)
-                  adapter = GameAdapter(games) { g -> showModeDialog(g) }
-                  rv.layoutManager = LinearLayoutManager(this)
-                  rv.adapter = adapter
-                  load()
-                  findViewById<Button>(R.id.btnAddGame).setOnClickListener {
-                      val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                      startActivityForResult(i, REQ_PICK)
+                  val name = intent.getStringExtra("game_name") ?: "Game"
+                  val pkg = intent.getStringExtra("game_pkg") ?: ""
+                  findViewById<TextView>(R.id.tvTitle).text = name
+                  val status = findViewById<TextView>(R.id.tvModeStatus)
+                  val btnNormal = findViewById<Button>(R.id.btnModeNormal)
+                  val btnComp = findViewById<Button>(R.id.btnModeCompetitive)
+
+                  fun refresh() {
+                      status.text = if (competitive) "MODE GAME  •  KOMPETITIF"
+                      else "MODE GAME  •  NORMAL"
+                  }
+                  btnNormal.setOnClickListener { competitive = false; refresh() }
+                  btnComp.setOnClickListener { competitive = true; refresh() }
+                  refresh()
+
+                  findViewById<Button>(R.id.btnBack).setOnClickListener { finish() }
+                  findViewById<Button>(R.id.btnLaunchNow).setOnClickListener {
+                      if (competitive) launchCompetitive(pkg) else launchNormal(pkg)
                   }
               }
-              private fun showModeDialog(g: Game) {
-                  AlertDialog.Builder(this).setTitle(g.name)
-                      .setItems(arrayOf("Mode 1 Normal Launch", "Mode 2 Competitive")) { _, w ->
-                          if (w == 0) launchNormal(g) else launchCompetitive(g)
-                      }.show()
-              }
-              private fun launchNormal(g: Game) {
-                  packageManager.getLaunchIntentForPackage(g.pkg)?.apply {
+
+              private fun launchNormal(pkg: String) {
+                  packageManager.getLaunchIntentForPackage(pkg)?.apply {
                       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                       startActivity(this)
                   }
+                  finish()
               }
-              private fun launchCompetitive(g: Game) {
-                  playRocketAnim {
+
+              private fun launchCompetitive(pkg: String) {
+                  val root = FrameLayout(this)
+                  root.addView(RocketAnimView(this), FrameLayout.LayoutParams(-1, -1))
+                  setContentView(root)
+                  root.postDelayed({
                       val overlay = Intent(this, OverlayService::class.java).apply {
                           putExtra("mode", "competitive")
-                          putExtra("pkg", g.pkg)
+                          putExtra("pkg", pkg)
                       }
                       startForegroundService(overlay)
                       if (ShellRunner.isReady()) {
-                          packageManager.getLaunchIntentForPackage(g.pkg)?.apply {
+                          packageManager.getLaunchIntentForPackage(pkg)?.apply {
                               addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                               startActivity(this)
                           }
                       }
-                  }
-              }
-              private fun playRocketAnim(then: () -> Unit) {
-                  val root = FrameLayout(this)
-                  root.addView(RocketAnimView(this), FrameLayout.LayoutParams(-1, -1))
-                  setContentView(root)
-                  root.postDelayed({ then() }, 1800)
-              }
-              override fun onActivityResult(req: Int, res: Int, data: Intent?) {
-                  super.onActivityResult(req, res, data)
-                  if (req == REQ_PICK && data != null) {
-                      val pkg = data.`package` ?: data.component?.packageName ?: return
-                      val app = packageManager.getApplicationLabel(
-                          packageManager.getApplicationInfo(pkg, 0)).toString()
-                      games.add(Game(app, pkg))
-                      adapter.notifyItemInserted(games.size - 1)
-                      save()
-                  }
-              }
-              private fun save() {
-                  val arr = JSONArray()
-                  games.forEach { arr.put(JSONObject().put("n", it.name).put("p", it.pkg)) }
-                  getSharedPreferences("bx_games", MODE_PRIVATE).edit()
-                      .putString("g", arr.toString()).apply()
-              }
-              private fun load() {
-                  val arr = JSONArray(getSharedPreferences("bx_games", MODE_PRIVATE)
-                      .getString("g", "[]")!!)
-                  for (i in 0 until arr.length()) {
-                      val o = arr.getJSONObject(i)
-                      games.add(Game(o.getString("n"), o.getString("p")))
-                  }
+                      finish()
+                  }, 1600)
               }
           }
           EOF
@@ -754,6 +1044,7 @@ jobs:
           import android.view.*
           import android.widget.*
           import androidx.appcompat.widget.SwitchCompat
+
           class SidebarView(
               private val ctx: Context,
               private val wm: WindowManager,
@@ -770,6 +1061,7 @@ jobs:
                   fun onRecoil(on: Boolean)
                   fun onCloseAll()
               }
+
               private var expanded = false
               private val panel = LinearLayout(ctx)
               private val handle = TextView(ctx)
@@ -778,33 +1070,39 @@ jobs:
               private var cmodel = 0; private var csize = 4
               private var cop = 80; private var ccolor = 0; private var cOn = false
               private var hl = 0
+
               init {
                   handle.apply {
-                      text = "🍌"; textSize = 20f
-                      setTextColor(Color.parseColor("#0A0A0A"))
+                      text = "🍌"; textSize = 18f
+                      setTextColor(Color.parseColor("#070907"))
                       setBackgroundColor(Color.parseColor("#FFD400"))
-                      setPadding(24, 24, 24, 24)
+                      setPadding(22, 22, 22, 22)
                       setOnClickListener { toggle() }
                   }
                   panel.apply {
                       orientation = LinearLayout.VERTICAL
-                      setBackgroundColor(Color.parseColor("#0A0A0A"))
-                      setPadding(28, 28, 28, 28)
+                      setBackgroundColor(Color.parseColor("#111511"))
+                      setPadding(24, 20, 24, 20)
                       visibility = View.GONE
                   }
                   addView(handle); buildMenu(); addView(panel)
               }
+
               private fun toggle() {
                   expanded = !expanded
                   panel.visibility = if (expanded) View.VISIBLE else View.GONE
               }
+
               private fun pushSensi() = cb.onSensi(sx, sy, sa, sarea, sOn)
               private fun crossColor(): Int = when (ccolor) {
-                  0 -> Color.YELLOW; 1 -> Color.BLACK; else -> Color.WHITE
+                  0 -> Color.parseColor("#FFD400")
+                  1 -> Color.BLACK
+                  else -> Color.WHITE
               }
               private fun pushCross() = cb.onCrosshair(cmodel, csize, cop, crossColor(), cOn)
+
               private fun buildMenu() {
-                  panel.addView(title("Sensitivity"))
+                  panel.addView(title("SENSITIVITY"))
                   panel.addView(SwitchCompat(ctx).apply {
                       text = "Aktifkan"; setTextColor(Color.WHITE); isChecked = sOn
                       setOnCheckedChangeListener { _, v -> sOn = v; pushSensi() }
@@ -815,7 +1113,8 @@ jobs:
                   panel.addView(segmented("Area", listOf("Kiri", "Semua", "Kanan"), sarea) {
                       sarea = it; pushSensi()
                   })
-                  panel.addView(title("Crosshair"))
+
+                  panel.addView(title("CROSSHAIR"))
                   panel.addView(SwitchCompat(ctx).apply {
                       text = "Aktifkan"; setTextColor(Color.WHITE); isChecked = cOn
                       setOnCheckedChangeListener { _, v -> cOn = v; pushCross() }
@@ -828,7 +1127,8 @@ jobs:
                   panel.addView(segmented("Warna", listOf("Kuning", "Hitam", "Putih"), ccolor) {
                       ccolor = it; pushCross()
                   })
-                  panel.addView(title("Headlock"))
+
+                  panel.addView(title("HEADLOCK"))
                   panel.addView(SwitchCompat(ctx).apply {
                       text = "Aktifkan"; setTextColor(Color.WHITE)
                       setOnCheckedChangeListener { _, v -> cb.onHeadlock(hl, v) }
@@ -836,38 +1136,39 @@ jobs:
                   panel.addView(segmented("Level", listOf("3%", "6%", "12%"), 0) {
                       hl = it; cb.onHeadlock(it, true)
                   })
-                  panel.addView(title("Show FPS"))
+
+                  panel.addView(title("FPS MONITOR"))
                   panel.addView(SwitchCompat(ctx).apply {
-                      text = "Aktifkan FPS"; setTextColor(Color.WHITE)
+                      text = "Tampilkan FPS"; setTextColor(Color.WHITE)
                       setOnCheckedChangeListener { _, v -> cb.onFps(v) }
                   })
-                  panel.addView(title("Performance"))
+
+                  panel.addView(title("PERFORMA"))
                   panel.addView(button("Screen Smoother + Lock RHZ") { cb.onBoost() })
                   panel.addView(SwitchCompat(ctx).apply {
-                      text = "Jangan Ganggu"; setTextColor(Color.WHITE)
+                      text = "Mode Jangan Ganggu"; setTextColor(Color.WHITE)
                       setOnCheckedChangeListener { _, v -> cb.onDnd(v) }
                   })
                   panel.addView(SwitchCompat(ctx).apply {
-                      text = "Low Recoil 4%"; setTextColor(Color.WHITE)
+                      text = "Low Recoil & Spread 4%"; setTextColor(Color.WHITE)
                       setOnCheckedChangeListener { _, v -> cb.onRecoil(v) }
                   })
-                  panel.addView(button("Tutup Menu & Matikan Semua") { cb.onCloseAll() })
-                  panel.addView(TextView(ctx).apply {
-                      text = "Made by jarot"
-                      setTextColor(Color.parseColor("#FFD400"))
-                      textSize = 11f; setPadding(0, 24, 0, 0)
-                  })
+
+                  panel.addView(button("MATIKAN SEMUA") { cb.onCloseAll() })
               }
+
               private fun title(t: String) = TextView(ctx).apply {
                   text = t; setTextColor(Color.parseColor("#FFD400"))
-                  textSize = 14f; setPadding(0, 20, 0, 8)
+                  textSize = 12f; setPadding(0, 18, 0, 6)
               }
+
               private fun button(t: String, f: () -> Unit) = Button(ctx).apply {
                   text = t
-                  setBackgroundColor(Color.parseColor("#1A1A1A"))
+                  setBackgroundColor(Color.parseColor("#1A241A"))
                   setTextColor(Color.parseColor("#FFD400"))
                   setOnClickListener { f() }
               }
+
               private fun slider(label: String, range: IntRange, init: Int, f: (Int) -> Unit) =
                   LinearLayout(ctx).apply {
                       orientation = LinearLayout.HORIZONTAL
@@ -887,6 +1188,7 @@ jobs:
                       })
                       addView(tv); addView(sb)
                   }
+
               private fun segmented(label: String, opts: List<String>, init: Int, f: (Int) -> Unit) =
                   LinearLayout(ctx).apply {
                       orientation = LinearLayout.VERTICAL
@@ -897,9 +1199,9 @@ jobs:
                               text = o
                               setBackgroundColor(
                                   if (i == init) Color.parseColor("#FFD400")
-                                  else Color.parseColor("#1A1A1A"))
+                                  else Color.parseColor("#1A241A"))
                               setTextColor(
-                                  if (i == init) Color.parseColor("#0A0A0A")
+                                  if (i == init) Color.parseColor("#070907")
                                   else Color.parseColor("#FFD400"))
                               setOnClickListener { f(i) }
                           })
@@ -921,6 +1223,7 @@ jobs:
           import android.view.*
           import androidx.core.app.NotificationCompat
           import rikka.shizuku.Shizuku
+
           class OverlayService : Service() {
               private lateinit var wm: WindowManager
               private var sidebar: SidebarView? = null
@@ -932,10 +1235,13 @@ jobs:
               private var boost: BoostModule? = null
               private var dnd: DndModule? = null
               private var pendingLaunchPkg: String? = null
+
               private val permListener = Shizuku.OnRequestPermissionResultListener { _, grant ->
                   if (grant == 0) applyPending()
               }
+
               override fun onBind(i: Intent?): IBinder? = null
+
               override fun onCreate() {
                   super.onCreate()
                   wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -948,6 +1254,7 @@ jobs:
                   startForeground(1, buildNotif())
                   attachSidebar()
               }
+
               override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
                   intent?.let {
                       pendingLaunchPkg = it.getStringExtra("pkg")
@@ -958,6 +1265,7 @@ jobs:
                   }
                   return START_STICKY
               }
+
               private fun applyPending() {
                   pendingLaunchPkg?.let { pkg ->
                       packageManager.getLaunchIntentForPackage(pkg)?.apply {
@@ -967,6 +1275,7 @@ jobs:
                       pendingLaunchPkg = null
                   }
               }
+
               private fun buildNotif(): Notification {
                   val ch = NotificationChannel("bx", "BananaX", NotificationManager.IMPORTANCE_LOW)
                   (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
@@ -977,6 +1286,7 @@ jobs:
                       .setSmallIcon(android.R.drawable.ic_menu_manage)
                       .build()
               }
+
               private fun attachSidebar() {
                   if (!Settings.canDrawOverlays(this)) return
                   val p = WindowManager.LayoutParams(
@@ -1018,6 +1328,7 @@ jobs:
                   })
                   wm.addView(sidebar, p)
               }
+
               private fun closeAll() {
                   crosshair?.detach(wm); crosshair = null
                   fps?.detach(wm); fps = null
@@ -1028,6 +1339,7 @@ jobs:
                   boost?.unlock()
                   stopSelf()
               }
+
               override fun onDestroy() {
                   try { Shizuku.removeRequestPermissionResultListener(permListener) } catch (_: Throwable) {}
                   sidebar?.let { try { wm.removeView(it) } catch (_: Exception) {} }
