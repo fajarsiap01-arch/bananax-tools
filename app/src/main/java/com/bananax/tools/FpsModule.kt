@@ -19,7 +19,7 @@ class FpsModule(private val ctx: Context) {
         wm.addView(tv, lp); view = tv; running = true; frames = 0; last = 0L
         Choreographer.getInstance().postFrameCallback(object : Choreographer.FrameCallback {
             override fun doFrame(t: Long) {
-                if (!running) return
+                if (!running || view !== tv) return
                 frames++
                 if (last == 0L) last = t
                 if (t - last >= 1_000_000_000L) { tv.text = "Overlay FPS $frames"; frames = 0; last = t }
