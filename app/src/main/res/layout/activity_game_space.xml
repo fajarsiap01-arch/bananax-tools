@@ -1,7 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical" android:background="#0A0A0A" android:layout_width="match_parent" android:layout_height="match_parent">
-    <TextView android:text="Game Space" android:textColor="#FFD400" android:textSize="24sp" android:textStyle="bold" android:padding="20dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvGames" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
-    <Button android:id="@+id/btnAddGame" android:text="+ Tambah Game" android:backgroundTint="#FFD400" android:textColor="#0A0A0A" android:layout_margin="20dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    android:orientation="vertical" android:background="#101010" android:padding="20dp"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <TextView android:text="BANANAX / GAME SPACE" android:textColor="#FFD400" android:textSize="12sp"
+        android:textStyle="bold" android:letterSpacing="0.12" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <TextView android:text="Koleksi game" android:textColor="#FFFFFF" android:textSize="30sp" android:textStyle="bold"
+        android:layout_marginTop="6dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <TextView android:text="Pilih game untuk membuka dari sini." android:textColor="#AAAAAA" android:textSize="14sp"
+        android:layout_marginBottom="12dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <TextView android:id="@+id/emptyGames" android:text="Belum ada game. Tekan Tambah Game."
+        android:textColor="#BBBBBB" android:gravity="center" android:background="@drawable/bg_card"
+        android:padding="20dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvGames" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1"/>
+    <Button android:id="@+id/btnAddGame" android:text="+ Tambah Game" android:backgroundTint="#FFD400"
+        android:textColor="#101010" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    <Button android:id="@+id/btnGraphics" android:text="Grafik / ANGLE" android:backgroundTint="#262626"
+        android:textColor="#FFD400" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    <Button android:id="@+id/btnBack" android:text="Kembali" android:backgroundTint="#262626"
+        android:textColor="#FFD400" android:layout_width="match_parent" android:layout_height="wrap_content"/>
 </LinearLayout>
