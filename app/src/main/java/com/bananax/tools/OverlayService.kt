@@ -25,7 +25,7 @@ class OverlayService : Service() {
     override fun onCreate() {
         super.onCreate()
         wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        sensi = SensiModule(this); boost = BoostModule(this); dnd = DndModule(this)
+        dnd = DndModule(this)
         Shizuku.addRequestPermissionResultListener(permListener)
         startForeground(1, buildNotif())
         attachSidebar()
@@ -34,7 +34,6 @@ class OverlayService : Service() {
         intent?.let {
             pendingLaunchPkg = it.getStringExtra("pkg")
             if (it.getStringExtra("mode") == "competitive") {
-                boost?.lockRhz()
                 if (ShizukuBridge.isReady()) applyPending()
             }
         }
@@ -63,7 +62,7 @@ class OverlayService : Service() {
             }
             override fun onHeadlock(level: Int, on: Boolean) { headlock?.setLevel(level); headlock?.enable(wm, on) }
             override fun onFps(on: Boolean) { if (on) { fps = fps ?: FpsModule(this@OverlayService); fps?.attach(wm) } else fps?.detach(wm) }
-            override fun onBoost() { boost?.lockRhz() }
+            override fun onBoost() { }
             override fun onDnd(on: Boolean) { if (on) dnd?.enable() else dnd?.disable() }
             override fun onRecoil(on: Boolean) { recoil?.enable(on) }
             override fun onCloseAll() { closeAll() }
@@ -71,7 +70,7 @@ class OverlayService : Service() {
         wm.addView(sidebar, p)
     }
     private fun closeAll() {
-        crosshair?.detach(wm); crosshair = null; fps?.detach(wm); fps = null; dnd?.disable(); boost?.unlock(); stopSelf()
+        crosshair?.detach(wm); crosshair = null; fps?.detach(wm); fps = null; dnd?.disable(); stopSelf()
     }
     override fun onDestroy() {
         Shizuku.removeRequestPermissionResultListener(permListener)
