@@ -47,6 +47,19 @@ class SidebarView(private val ctx: Context, private val wm: WindowManager, priva
     private fun crossColor(): Int = when (ccolor) { 0 -> Color.YELLOW; 1 -> Color.BLACK; else -> Color.WHITE }
     private fun pushCross() = cb.onCrosshair(cmodel, csize, cop, crossColor(), cOn)
     private fun buildMenu() {
+        panel.addView(title("Preset sensitivitas X / Y"))
+        panel.addView(TextView(ctx).apply {
+            text = "Catatan manual; tidak mengubah pengaturan game."
+            setTextColor(Color.LTGRAY)
+            textSize = 12f
+        })
+        val presets = ctx.getSharedPreferences("bx_sensi_preset", Context.MODE_PRIVATE)
+        panel.addView(slider("X", 0..20, presets.getInt("x", 10).coerceIn(0, 20)) {
+            presets.edit().putInt("x", it).apply()
+        })
+        panel.addView(slider("Y", 0..20, presets.getInt("y", 10).coerceIn(0, 20)) {
+            presets.edit().putInt("y", it).apply()
+        })
         panel.addView(title("Crosshair"))
         panel.addView(SwitchCompat(ctx).apply { text = "Aktifkan"; setTextColor(Color.WHITE); isChecked = cOn; setOnCheckedChangeListener { _, v -> cOn = v; pushCross() } })
         panel.addView(segmented("Model", listOf("Dot", "Plus", "Circle"), cmodel) { cmodel = it; pushCross() })
@@ -63,8 +76,8 @@ class SidebarView(private val ctx: Context, private val wm: WindowManager, priva
     private fun title(t: String) = TextView(ctx).apply { text = t; setTextColor(Color.parseColor("#FFD400")); textSize = 14f; setPadding(0, 20, 0, 8) }
     private fun button(t: String, f: () -> Unit) = Button(ctx).apply { text = t; setBackgroundColor(Color.parseColor("#1A1A1A")); setTextColor(Color.parseColor("#FFD400")); setOnClickListener { f() } }
     private fun slider(label: String, range: IntRange, init: Int, f: (Int) -> Unit) = LinearLayout(ctx).apply {
-        orientation = LinearLayout.HORIZONTAL
-        val tv = TextView(ctx).apply { text = "$label: $init"; setTextColor(Color.WHITE); width = 220 }
+        orientation = LinearLayout.VERTICAL
+        val tv = TextView(ctx).apply { text = "$label: $init"; setTextColor(Color.WHITE) }
         val sb = SeekBar(ctx).apply { max = range.last - range.first; progress = init - range.first }
         sb.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar?, p: Int, u: Boolean) { val v = p + range.first; tv.text = "$label: $v"; f(v) }
