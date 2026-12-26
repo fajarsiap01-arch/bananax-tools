@@ -4,7 +4,7 @@ import android.graphics.Color
 import android.view.*
 import android.widget.*
 import androidx.appcompat.widget.SwitchCompat
-class SidebarView(ctx: Context, private val wm: WindowManager, private val lp: WindowManager.LayoutParams, private val cb: Callback) : FrameLayout(ctx) {
+class SidebarView(private val ctx: Context, private val wm: WindowManager, private val lp: WindowManager.LayoutParams, private val cb: Callback) : FrameLayout(ctx) {
     interface Callback {
         fun onSensi(x: Int, y: Int, accel: Int, area: Int, on: Boolean)
         fun onCrosshair(model: Int, size: Int, opacity: Int, color: Int, on: Boolean)
