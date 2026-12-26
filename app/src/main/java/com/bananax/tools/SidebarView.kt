@@ -47,12 +47,6 @@ class SidebarView(ctx: Context, private val wm: WindowManager, private val lp: W
     private fun crossColor(): Int = when (ccolor) { 0 -> Color.YELLOW; 1 -> Color.BLACK; else -> Color.WHITE }
     private fun pushCross() = cb.onCrosshair(cmodel, csize, cop, crossColor(), cOn)
     private fun buildMenu() {
-        panel.addView(title("Sensitivity"))
-        panel.addView(SwitchCompat(ctx).apply { text = "Aktifkan"; setTextColor(Color.WHITE); isChecked = sOn; setOnCheckedChangeListener { _, v -> sOn = v; pushSensi() } })
-        panel.addView(slider("Sensi X", 1..15, sx) { sx = it; pushSensi() })
-        panel.addView(slider("Sensi Y", 1..15, sy) { sy = it; pushSensi() })
-        panel.addView(slider("Akselerasi", 1..15, sa) { sa = it; pushSensi() })
-        panel.addView(segmented("Area", listOf("Kiri", "Semua", "Kanan"), sarea) { sarea = it; pushSensi() })
         panel.addView(title("Crosshair"))
         panel.addView(SwitchCompat(ctx).apply { text = "Aktifkan"; setTextColor(Color.WHITE); isChecked = cOn; setOnCheckedChangeListener { _, v -> cOn = v; pushCross() } })
         panel.addView(segmented("Model", listOf("Dot", "Plus", "Circle"), cmodel) { cmodel = it; pushCross() })
@@ -62,7 +56,6 @@ class SidebarView(ctx: Context, private val wm: WindowManager, private val lp: W
         panel.addView(title("Show FPS"))
         panel.addView(SwitchCompat(ctx).apply { text = "Aktifkan FPS"; setTextColor(Color.WHITE); setOnCheckedChangeListener { _, v -> cb.onFps(v) } })
         panel.addView(title("Performance"))
-        panel.addView(button("Screen Smoother + Lock RHZ") { cb.onBoost() })
         panel.addView(SwitchCompat(ctx).apply { text = "Jangan Ganggu"; setTextColor(Color.WHITE); setOnCheckedChangeListener { _, v -> cb.onDnd(v) } })
         panel.addView(button("Tutup Menu & Matikan Semua") { cb.onCloseAll() })
         panel.addView(TextView(ctx).apply { text = "Made by jarot"; setTextColor(Color.parseColor("#FFD400")); textSize = 11f; setPadding(0, 24, 0, 0) })
