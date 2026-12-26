@@ -25,7 +25,7 @@ class MainActivity : AppCompatActivity() {
                 toast("Izin overlay sudah aktif")
             } else {
                 try {
-                    startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+                    startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                 } catch (_: Exception) {
                     toast("Pengaturan overlay tidak tersedia")
                 }
