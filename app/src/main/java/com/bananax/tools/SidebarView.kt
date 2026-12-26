@@ -24,7 +24,23 @@ class SidebarView(ctx: Context, private val wm: WindowManager, private val lp: W
     init {
         handle.apply { text = "🍌"; textSize = 20f; setTextColor(Color.parseColor("#0A0A0A")); setBackgroundColor(Color.parseColor("#FFD400")); setPadding(24, 24, 24, 24); setOnClickListener { toggle() } }
         panel.apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.parseColor("#0A0A0A")); setPadding(28, 28, 28, 28); visibility = View.GONE }
-        addView(handle); buildMenu(); addView(panel)
+        val column = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(ctx).apply {
+            addView(panel)
+            visibility = View.GONE
+        }
+        handle.setOnClickListener {
+            expanded = !expanded
+            panel.visibility = if (expanded) View.VISIBLE else View.GONE
+            scroll.visibility = if (expanded) View.VISIBLE else View.GONE
+        }
+        buildMenu()
+        column.addView(handle)
+        column.addView(scroll, LinearLayout.LayoutParams(
+            (280 * resources.displayMetrics.density).toInt(),
+            (resources.displayMetrics.heightPixels * 0.65f).toInt()
+        ))
+        addView(column)
     }
     private fun toggle() { expanded = !expanded; panel.visibility = if (expanded) View.VISIBLE else View.GONE }
     private fun pushSensi() = cb.onSensi(sx, sy, sa, sarea, sOn)
