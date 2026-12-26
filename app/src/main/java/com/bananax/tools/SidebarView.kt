@@ -42,7 +42,7 @@ class SidebarView(private val ctx: Context, private val wm: WindowManager, priva
         ))
         addView(column)
     }
-    private fun toggle() { expanded = !expanded; panel.visibility = if (expanded) View.VISIBLE else View.GONE }
+    private fun toggle() { expanded = !expanded; panel.visibility = if (expanded) View.VISIBLE else View.GONE; (panel.parent as? View)?.visibility = if (expanded) View.VISIBLE else View.GONE }
     private fun pushSensi() = cb.onSensi(sx, sy, sa, sarea, sOn)
     private fun crossColor(): Int = when (ccolor) { 0 -> Color.YELLOW; 1 -> Color.BLACK; else -> Color.WHITE }
     private fun pushCross() = cb.onCrosshair(cmodel, csize, cop, crossColor(), cOn)
