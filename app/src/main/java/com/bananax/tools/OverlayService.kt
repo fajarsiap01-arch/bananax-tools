@@ -25,8 +25,7 @@ class OverlayService : Service() {
     override fun onCreate() {
         super.onCreate()
         wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        sensi = SensiModule(this); headlock = HeadlockModule(this); recoil = RecoilModule(this); boost = BoostModule(this); dnd = DndModule(this)
-        BypassModule.prepare()
+        sensi = SensiModule(this); boost = BoostModule(this); dnd = DndModule(this)
         Shizuku.addRequestPermissionResultListener(permListener)
         startForeground(1, buildNotif())
         attachSidebar()
@@ -72,10 +71,12 @@ class OverlayService : Service() {
         wm.addView(sidebar, p)
     }
     private fun closeAll() {
-        crosshair?.detach(wm); crosshair = null; fps?.detach(wm); fps = null; headlock?.enable(wm, false); sensi?.toggle(false); dnd?.disable(); recoil?.enable(false); boost?.unlock(); BypassModule.cleanup(); stopSelf()
+        crosshair?.detach(wm); crosshair = null; fps?.detach(wm); fps = null; dnd?.disable(); boost?.unlock(); stopSelf()
     }
     override fun onDestroy() {
         Shizuku.removeRequestPermissionResultListener(permListener)
+        crosshair?.detach(wm)
+        fps?.detach(wm)
         sidebar?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         super.onDestroy()
     }
