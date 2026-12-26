@@ -1,15 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0A0A0A">
-    <LinearLayout android:orientation="vertical" android:padding="20dp" android:layout_width="match_parent" android:layout_height="wrap_content">
-        <TextView android:text="BananaX" android:textColor="#FFD400" android:textSize="32sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-        <TextView android:text="Game Space and Sensitivity Suite" android:textColor="#8A8A8A" android:textSize="13sp" android:layout_marginBottom="24dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-        <EditText android:id="@+id/etKey" android:hint="Masukkan Key" android:textColorHint="#666" android:textColor="#FFF" android:inputType="textPassword" android:background="@drawable/bg_card" android:padding="14dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-        <Button android:id="@+id/btnUnlock" android:text="Unlock" android:backgroundTint="#FFD400" android:textColor="#0A0A0A" android:layout_marginTop="12dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-        <Button android:id="@+id/btnShizuku" android:text="Request Shizuku" android:backgroundTint="#1A1A1A" android:textColor="#FFD400" android:layout_marginTop="12dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-        <Button android:id="@+id/btnOverlay" android:text="Izinkan Overlay" android:backgroundTint="#1A1A1A" android:textColor="#FFD400" android:layout_marginTop="12dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-        <Button android:id="@+id/btnStart" android:text="Aktifkan BananaX" android:backgroundTint="#FFD400" android:textColor="#0A0A0A" android:layout_marginTop="24dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-        <Button android:id="@+id/btnGameSpace" android:text="Game Space" android:backgroundTint="#1A1A1A" android:textColor="#FFD400" android:layout_marginTop="12dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-        <TextView android:text="Credit : Made by jarot" android:textColor="#FFD400" android:textSize="12sp" android:layout_marginTop="32dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#101010" android:fillViewport="true">
+    <LinearLayout android:orientation="vertical" android:padding="24dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:text="BANANAX / TOOLS" android:textColor="#FFD400"
+            android:textSize="12sp" android:letterSpacing="0.14" android:textStyle="bold"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <TextView android:text="Dashboard" android:textColor="#F5F5F5" android:textSize="32sp"
+            android:textStyle="bold" android:layout_marginTop="6dp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <TextView android:text="Game Space &amp; pengaturan perangkat" android:textColor="#AAAAAA"
+            android:textSize="14sp" android:layout_marginBottom="24dp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <LinearLayout android:orientation="vertical" android:background="@drawable/bg_card"
+            android:padding="16dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <TextView android:text="Akses" android:textColor="#FFD400" android:textStyle="bold"
+                android:textSize="16sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            <EditText android:id="@+id/etKey" android:hint="Masukkan key" android:textColorHint="#999999"
+                android:textColor="#FFFFFF" android:inputType="textPassword" android:singleLine="true"
+                android:background="@drawable/bg_card" android:padding="12dp" android:layout_marginTop="8dp"
+                android:layout_width="match_parent" android:layout_height="wrap_content"/>
+            <Button android:id="@+id/btnUnlock" android:text="Buka akses" android:backgroundTint="#FFD400"
+                android:textColor="#101010" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        </LinearLayout>
+        <TextView android:text="Izin perangkat" android:textColor="#F5F5F5" android:textSize="18sp"
+            android:textStyle="bold" android:layout_marginTop="24dp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <Button android:id="@+id/btnShizuku" android:text="Izin Shizuku" android:backgroundTint="#262626"
+            android:textColor="#FFD400" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <Button android:id="@+id/btnOverlay" android:text="Izin overlay" android:backgroundTint="#262626"
+            android:textColor="#FFD400" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <TextView android:text="Ruang kerja" android:textColor="#F5F5F5" android:textSize="18sp"
+            android:textStyle="bold" android:layout_marginTop="24dp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <Button android:id="@+id/btnStart" android:text="Aktifkan BananaX" android:backgroundTint="#FFD400"
+            android:textColor="#101010" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <Button android:id="@+id/btnGameSpace" android:text="Game Space" android:backgroundTint="#262626"
+            android:textColor="#FFD400" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <TextView android:text="BananaX  /  jarot" android:textColor="#999999" android:textSize="12sp"
+            android:layout_marginTop="24dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
     </LinearLayout>
 </ScrollView>
